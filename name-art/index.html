@@ -6,13 +6,133 @@
 <title>Amaan in many languages</title>
 <style>
 body { margin: 0; padding: 1rem; background: #070a14; color: #e6ecff; font-family: system-ui, sans-serif; text-align: center; }
-img { width: 100%; max-width: 40rem; border-radius: 1rem; }
+canvas { width: 100%; max-width: 40rem; aspect-ratio: 1; border-radius: 1rem; touch-action: none; cursor: crosshair; }
+button { font: inherit; margin: .25rem; padding: .6rem 1rem; border: 1px solid #2b3563; border-radius: .5rem; background: #141b34; color: inherit; cursor: pointer; }
 a { color: #67e8f9; }
 </style>
 </head>
 <body>
 <h1>Amaan in many languages</h1>
-<img src="amaan.png" alt="A large letter A made from the name Amaan written in many scripts">
-<p><a href="amaan.png" download>Download the picture</a> · <a href="../">Back to portfolio</a></p>
+<p>Move your mouse or finger over the letter. Tap to make it burst.</p>
+<canvas id="art" width="1200" height="1200" role="img" aria-label="A large letter A made from the name Amaan in many scripts"></canvas>
+<div>
+  <button id="colour" type="button">Change colours</button>
+  <button id="save" type="button">Save as picture</button>
+</div>
+<p><a href="../">Back to portfolio</a></p>
+<script>
+const NAMES = ["Amaan","अमान","أمان","আমান","அமான்","అమాన్","ಅಮಾನ್","അമാൻ","અમાન","ਅਮਾਨ","ଅମାନ","امان","Аман","Αμάν","אמאן","アマーン","아만","阿曼","อามาน","ამან","Աման","አማን","අමාන්"];
+const THEMES = [["#22d3ee","#a78bfa","#f472b6"], ["#fde047","#fb923c","#f43f5e"], ["#bef264","#34d399","#22d3ee"]];
+const canvas = document.getElementById("art");
+const ctx = canvas.getContext("2d");
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let theme = 0;
+let pointer = null;
+let words = [];
+
+// The letter A, with the triangle cut out of it.
+const letter = new Path2D("M505 190H695L1000 940H800L735 770H465L400 940H200Z M600 390L522 615H678Z");
+const inside = (x, y) => ctx.isPointInPath(letter, x, y, "evenodd");
+
+// Fill the letter row by row with names that fit inside it.
+function build() {
+  words = [];
+  let next = 0;
+  ctx.font = "700 19px sans-serif";
+  for (let y = 200; y < 940; y += 19) {
+    for (let x = 200; x < 1000; ) {
+      let placed = false;
+      for (let i = 0; i < NAMES.length && !placed; i++) {
+        const text = NAMES[(next + i) % NAMES.length];
+        const w = ctx.measureText(text).width;
+        if (inside(x, y) && inside(x + w / 2, y) && inside(x + w, y)) {
+          words.push({ text, w, hx: x + w / 2, hy: y, x: Math.random() * 1200, y: Math.random() * 1200, vx: 0, vy: 0 });
+          x += w + 5;
+          next += i + 1;
+          placed = true;
+        }
+      }
+      if (!placed) x += 4;
+    }
+  }
+}
+
+function paint() {
+  ctx.fillStyle = "#070a14";
+  ctx.fillRect(0, 0, 1200, 1200);
+  const g = ctx.createLinearGradient(250, 200, 950, 1000);
+  THEMES[theme].forEach((c, i) => g.addColorStop(i / 2, c));
+  ctx.strokeStyle = g;
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(600, 600, 568, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = g;
+  ctx.font = "700 19px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (const p of words) ctx.fillText(p.text, p.x, p.y);
+  ctx.fillStyle = "#fff";
+  ctx.font = "600 54px sans-serif";
+  ctx.fillText("A M A A N", 600, 1040);
+  ctx.textAlign = "left";
+}
+
+function frame() {
+  for (const p of words) {
+    if (pointer) {
+      const dx = p.x - pointer.x, dy = p.y - pointer.y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (d < 140) {
+        p.vx += (dx / d) * (140 - d) * 0.05;
+        p.vy += (dy / d) * (140 - d) * 0.05;
+      }
+    }
+    // Pull each word back home and slow it down.
+    p.vx = (p.vx + (p.hx - p.x) * 0.02) * 0.86;
+    p.vy = (p.vy + (p.hy - p.y) * 0.02) * 0.86;
+    p.x += p.vx;
+    p.y += p.vy;
+  }
+  paint();
+  requestAnimationFrame(frame);
+}
+
+const at = (e) => {
+  const r = canvas.getBoundingClientRect();
+  return { x: ((e.clientX - r.left) * 1200) / r.width, y: ((e.clientY - r.top) * 1200) / r.height };
+};
+canvas.onpointermove = (e) => { pointer = at(e); };
+canvas.onpointerleave = canvas.onpointerup = canvas.onpointercancel = () => { pointer = null; };
+canvas.onpointerdown = (e) => {
+  pointer = at(e);
+  if (calm) return;
+  for (const p of words) {
+    const angle = Math.random() * Math.PI * 2;
+    p.vx += Math.cos(angle) * 25;
+    p.vy += Math.sin(angle) * 25;
+  }
+};
+
+document.getElementById("colour").onclick = () => { theme = (theme + 1) % THEMES.length; paint(); };
+
+// Saves the letter at rest, even if the words are flying.
+document.getElementById("save").onclick = () => {
+  for (const p of words) Object.assign(p, { x: p.hx, y: p.hy, vx: 0, vy: 0 });
+  paint();
+  const link = document.createElement("a");
+  link.download = "amaan-pfp.png";
+  link.href = canvas.toDataURL();
+  link.click();
+};
+
+build();
+if (calm) {
+  for (const p of words) Object.assign(p, { x: p.hx, y: p.hy });
+  paint();
+} else {
+  frame();
+}
+</script>
 </body>
 </html>
