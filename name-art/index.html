@@ -3,136 +3,200 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Amaan in many languages</title>
+<title>Amaan in 3D</title>
 <style>
-body { margin: 0; padding: 1rem; background: #070a14; color: #e6ecff; font-family: system-ui, sans-serif; text-align: center; }
-canvas { width: 100%; max-width: 40rem; aspect-ratio: 1; border-radius: 1rem; touch-action: none; cursor: crosshair; }
-button { font: inherit; margin: .25rem; padding: .6rem 1rem; border: 1px solid #2b3563; border-radius: .5rem; background: #141b34; color: inherit; cursor: pointer; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 1rem; background: #050506; color: #e8e8ee; font-family: system-ui, sans-serif; text-align: center; }
+h1 { margin: .5rem 0; font-weight: 300; letter-spacing: .5em; text-transform: uppercase; }
+canvas { width: 100%; max-width: 46rem; aspect-ratio: 1; touch-action: none; cursor: crosshair; }
+.row { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin: .5rem 0; }
+button, label { font: inherit; font-size: .85rem; padding: .55rem 1rem; border: 1px solid #33333d; border-radius: 2rem; background: transparent; color: inherit; cursor: pointer; }
+button[aria-pressed="true"] { background: #e8e8ee; color: #050506; }
+input[type="file"] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+label:focus-within { outline: 2px solid #67e8f9; }
 a { color: #67e8f9; }
 </style>
 </head>
 <body>
-<h1>Amaan in many languages</h1>
-<p>Move your mouse or finger over the letter. Tap to make it burst.</p>
-<canvas id="art" width="1200" height="1200" role="img" aria-label="A large letter A made from the name Amaan in many scripts"></canvas>
-<div>
-  <button id="colour" type="button">Change colours</button>
-  <button id="save" type="button">Save as picture</button>
+<h1>Amaan</h1>
+<p id="status" role="status">Move to tilt. Tap to burst. Drop in a photo to redraw it with my name.</p>
+<canvas id="art" width="1200" height="1200" role="img" aria-label="A picture drawn with letters from the name Amaan in many scripts"></canvas>
+<div class="row" id="modes">
+  <button type="button" data-mode="float">Float</button>
+  <button type="button" data-mode="swirl">Swirl</button>
+  <button type="button" data-mode="melt">Melt</button>
 </div>
+<div class="row">
+  <label>Use a photo<input id="photo" type="file" accept="image/*"></label>
+  <button id="letter" type="button">Back to A</button>
+  <button id="trails" type="button" aria-pressed="false">Trails</button>
+  <button id="save" type="button">Save picture</button>
+</div>
+<p><small>Your photo stays in your browser and is not uploaded by this page.</small></p>
 <p><a href="../">Back to portfolio</a></p>
 <script>
-const NAMES = ["Amaan","अमान","أمان","আমান","அமான்","అమాన్","ಅಮಾನ್","അമാൻ","અમાન","ਅਮਾਨ","ଅମାନ","امان","Аман","Αμάν","אמאן","アマーン","아만","阿曼","อามาน","ამან","Աման","አማን","අමාන්"];
-const THEMES = [["#22d3ee","#a78bfa","#f472b6"], ["#fde047","#fb923c","#f43f5e"], ["#bef264","#34d399","#22d3ee"]];
-const canvas = document.getElementById("art");
+const NAMES = ["Amaan","अमान","أمان","আমান","அமான்","అమాన్","ಅಮಾನ್","അമാൻ","અમાન","ਅਮਾਨ","ଅମାନ","Аман","Αμάν","אמאן","アマーン","아만","阿曼","อามาน","ამან","Աման","አማን","අමාන්"];
+const split = (s) => (window.Intl && Intl.Segmenter ? Array.from(new Intl.Segmenter().segment(s), (p) => p.segment) : Array.from(s));
+const LETTERS = NAMES.flatMap(split);
+const SIZE = 1200, CELL = 15;
+const $ = (id) => document.getElementById(id);
+const canvas = $("art");
 const ctx = canvas.getContext("2d");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let theme = 0;
-let pointer = null;
-let words = [];
+let dots = [], mode = "float", trails = false;
+let pointer = null, yaw = 0, pitch = 0;
 
-// The letter A, with the triangle cut out of it.
-const letter = new Path2D("M505 190H695L1000 940H800L735 770H465L400 940H200Z M600 390L522 615H678Z");
-const inside = (x, y) => ctx.isPointInPath(letter, x, y, "evenodd");
-
-// Fill the letter row by row with names that fit inside it.
-function build() {
-  words = [];
+// Turn any picture into letters: one per grid square, bright squares come forward.
+function build(source) {
+  const data = source.getContext("2d").getImageData(0, 0, SIZE, SIZE).data;
+  dots = [];
   let next = 0;
-  ctx.font = "700 19px sans-serif";
-  for (let y = 200; y < 940; y += 19) {
-    for (let x = 200; x < 1000; ) {
-      let placed = false;
-      for (let i = 0; i < NAMES.length && !placed; i++) {
-        const text = NAMES[(next + i) % NAMES.length];
-        const w = ctx.measureText(text).width;
-        if (inside(x, y) && inside(x + w / 2, y) && inside(x + w, y)) {
-          words.push({ text, w, hx: x + w / 2, hy: y, x: Math.random() * 1200, y: Math.random() * 1200, vx: 0, vy: 0 });
-          x += w + 5;
-          next += i + 1;
-          placed = true;
-        }
-      }
-      if (!placed) x += 4;
+  for (let y = CELL / 2; y < SIZE; y += CELL) {
+    for (let x = CELL / 2; x < SIZE; x += CELL) {
+      const i = (Math.floor(y) * SIZE + Math.floor(x)) * 4;
+      const [r, g, b, a] = data.slice(i, i + 4);
+      const light = (0.3 * r + 0.6 * g + 0.1 * b) / 255;
+      if (a < 128 || light < 0.08) continue;
+      dots.push({ text: LETTERS[next++ % LETTERS.length], colour: `rgb(${r},${g},${b})`,
+        hx: x - SIZE / 2, hy: y - SIZE / 2, hz: (light - 0.5) * 220,
+        x: (Math.random() - 0.5) * SIZE, y: (Math.random() - 0.5) * SIZE, z: (Math.random() - 0.5) * SIZE,
+        vx: 0, vy: 0, vz: 0 });
     }
+  }
+}
+
+function blank() {
+  const c = document.createElement("canvas");
+  c.width = c.height = SIZE;
+  return c;
+}
+
+function letterA() {
+  const c = blank(), g = c.getContext("2d");
+  const fill = g.createLinearGradient(250, 200, 950, 1000);
+  fill.addColorStop(0, "#22d3ee");
+  fill.addColorStop(0.5, "#a78bfa");
+  fill.addColorStop(1, "#f472b6");
+  g.fillStyle = fill;
+  g.fill(new Path2D("M505 190H695L1000 1000H800L735 830H465L400 1000H200Z M600 420L522 665H678Z"), "evenodd");
+  return c;
+}
+
+function move(t) {
+  for (const d of dots) {
+    let tx = d.hx, ty = d.hy, tz = d.hz;
+    if (mode === "float") tz += Math.sin(t / 600 + d.hx / 90) * 30;
+    if (mode === "swirl") {
+      const angle = Math.sin(t / 1500) * (1 - Math.min(1, Math.hypot(d.hx, d.hy) / 600)) * 3;
+      tx = d.hx * Math.cos(angle) - d.hy * Math.sin(angle);
+      ty = d.hx * Math.sin(angle) + d.hy * Math.cos(angle);
+    }
+    if (mode === "melt") ty += Math.max(0, Math.sin(t / 900 + d.hx / 45)) * 140 * ((d.hy + 600) / 1200);
+    d.vx = (d.vx + (tx - d.x) * 0.02) * 0.86;
+    d.vy = (d.vy + (ty - d.y) * 0.02) * 0.86;
+    d.vz = (d.vz + (tz - d.z) * 0.02) * 0.86;
+    d.x += d.vx;
+    d.y += d.vy;
+    d.z += d.vz;
   }
 }
 
 function paint() {
-  ctx.fillStyle = "#070a14";
-  ctx.fillRect(0, 0, 1200, 1200);
-  const g = ctx.createLinearGradient(250, 200, 950, 1000);
-  THEMES[theme].forEach((c, i) => g.addColorStop(i / 2, c));
-  ctx.strokeStyle = g;
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.arc(600, 600, 568, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.fillStyle = g;
-  ctx.font = "700 19px sans-serif";
+  ctx.fillStyle = trails ? "rgba(5,5,6,0.25)" : "#050506";
+  ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.font = "700 14px sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  for (const p of words) ctx.fillText(p.text, p.x, p.y);
-  ctx.fillStyle = "#fff";
-  ctx.font = "600 54px sans-serif";
-  ctx.fillText("A M A A N", 600, 1040);
-  ctx.textAlign = "left";
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  for (const d of dots) {
+    // Rotate the point, then shrink it the farther away it is.
+    const x = d.x * cy + d.z * sy;
+    const z1 = d.z * cy - d.x * sy;
+    const y = d.y * cp - z1 * sp;
+    const z = d.y * sp + z1 * cp;
+    const scale = 1600 / Math.max(400, 1600 - z);
+    ctx.fillStyle = d.colour;
+    ctx.fillText(d.text, SIZE / 2 + x * scale, SIZE / 2 + y * scale);
+  }
 }
 
-function frame() {
-  for (const p of words) {
-    if (pointer) {
-      const dx = p.x - pointer.x, dy = p.y - pointer.y;
-      const d = Math.hypot(dx, dy) || 1;
-      if (d < 140) {
-        p.vx += (dx / d) * (140 - d) * 0.05;
-        p.vy += (dy / d) * (140 - d) * 0.05;
-      }
-    }
-    // Pull each word back home and slow it down.
-    p.vx = (p.vx + (p.hx - p.x) * 0.02) * 0.86;
-    p.vy = (p.vy + (p.hy - p.y) * 0.02) * 0.86;
-    p.x += p.vx;
-    p.y += p.vy;
-  }
+function settle() {
+  for (const d of dots) Object.assign(d, { x: d.hx, y: d.hy, z: d.hz, vx: 0, vy: 0, vz: 0 });
+  yaw = pitch = 0;
+}
+
+function frame(t) {
+  yaw += ((pointer ? (pointer.x - 0.5) * 0.9 : Math.sin(t / 2500) * 0.25) - yaw) * 0.05;
+  pitch += ((pointer ? (0.5 - pointer.y) * 0.6 : 0) - pitch) * 0.05;
+  move(t);
   paint();
   requestAnimationFrame(frame);
 }
 
+function show(source) {
+  build(source);
+  if (calm) { settle(); paint(); }
+}
+
+function usePhoto(file) {
+  if (!file || !file.type.startsWith("image/")) return;
+  const img = new Image();
+  img.onload = () => {
+    const c = blank();
+    // Crop to a centred square.
+    const side = Math.min(img.width, img.height);
+    c.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, SIZE, SIZE);
+    URL.revokeObjectURL(img.src);
+    show(c);
+    $("status").textContent = "Your photo, redrawn with my name.";
+  };
+  img.onerror = () => { $("status").textContent = "That picture could not be opened. Try a JPG or PNG."; };
+  img.src = URL.createObjectURL(file);
+}
+
 const at = (e) => {
   const r = canvas.getBoundingClientRect();
-  return { x: ((e.clientX - r.left) * 1200) / r.width, y: ((e.clientY - r.top) * 1200) / r.height };
+  return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
 };
 canvas.onpointermove = (e) => { pointer = at(e); };
-canvas.onpointerleave = canvas.onpointerup = canvas.onpointercancel = () => { pointer = null; };
+canvas.onpointerleave = canvas.onpointercancel = () => { pointer = null; };
 canvas.onpointerdown = (e) => {
   pointer = at(e);
   if (calm) return;
-  for (const p of words) {
-    const angle = Math.random() * Math.PI * 2;
-    p.vx += Math.cos(angle) * 25;
-    p.vy += Math.sin(angle) * 25;
+  for (const d of dots) {
+    d.vx += (Math.random() - 0.5) * 60;
+    d.vy += (Math.random() - 0.5) * 60;
+    d.vz += (Math.random() - 0.5) * 60;
   }
 };
 
-document.getElementById("colour").onclick = () => { theme = (theme + 1) % THEMES.length; paint(); };
+const setMode = (name) => {
+  mode = name;
+  document.querySelectorAll("#modes button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === name)));
+};
+document.querySelectorAll("#modes button").forEach((b) => { b.onclick = () => setMode(b.dataset.mode); });
+$("trails").onclick = () => { trails = !trails; $("trails").setAttribute("aria-pressed", String(trails)); };
+$("photo").onchange = (e) => { usePhoto(e.target.files[0]); e.target.value = ""; };
+$("letter").onclick = () => show(letterA());
+addEventListener("dragover", (e) => e.preventDefault());
+addEventListener("drop", (e) => { e.preventDefault(); usePhoto(e.dataTransfer.files[0]); });
 
-// Saves the letter at rest, even if the words are flying.
-document.getElementById("save").onclick = () => {
-  for (const p of words) Object.assign(p, { x: p.hx, y: p.hy, vx: 0, vy: 0 });
+// Saves the picture facing the front.
+$("save").onclick = () => {
+  const keep = trails;
+  trails = false;
+  settle();
   paint();
+  trails = keep;
   const link = document.createElement("a");
   link.download = "amaan-pfp.png";
   link.href = canvas.toDataURL();
   link.click();
 };
 
-build();
-if (calm) {
-  for (const p of words) Object.assign(p, { x: p.hx, y: p.hy });
-  paint();
-} else {
-  frame();
-}
+setMode("float");
+show(letterA());
+if (!calm) requestAnimationFrame(frame);
 </script>
 </body>
 </html>
