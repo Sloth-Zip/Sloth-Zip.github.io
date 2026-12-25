@@ -2,46 +2,108 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Amaan in 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Name Art</title>
+<meta name="description" content="Amaan's name drawn in 22 scripts as an interactive 3D picture. Tilt it, scatter it, or drop in a photo.">
+<meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=DM+Sans:wght@300;400;500;600&display=swap">
-<meta name="theme-color" content="#070816">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-/* Same look as the portfolio: dark chrome, glass pills, iridescent accents. */
-:root { --bg: #070816; --ink: #eef2ff; --mute: #aab2d6; --ice: #9fd8ff; --pink: #ff9ad5; --line: rgba(238,242,255,.28); color-scheme: dark; }
+:root {
+  --bg: #000; --ink: #f5f5f7; --mute: #a1a1a6; --line: rgba(255, 255, 255, 0.14);
+  --blue: #0071e3; --blue-hi: #2997ff; --fill: rgba(118, 118, 128, 0.24); --raised: #636366;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
 * { box-sizing: border-box; }
-body { margin: 0; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 28px max(16px, env(safe-area-inset-left, 0px)); background: var(--bg); color: var(--ink); font-family: "DM Sans", "Helvetica Neue", Arial, sans-serif; text-align: center; line-height: 1.6; }
-body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 80% 10%, rgba(159,216,255,.2), transparent 55%), radial-gradient(ellipse at 10% 95%, rgba(255,154,213,.16), transparent 55%), var(--bg); }
-h1 { margin: .5rem 0; font-family: "Michroma", "Arial Black", Arial, sans-serif; font-weight: 400; letter-spacing: .25em; text-transform: uppercase; font-size: clamp(1.6rem, 7vw, 2.6rem); background: linear-gradient(180deg, #fff 0%, #c4cdf0 36%, #6c76a8 50%, #d9e3ff 58%, #fff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 22px rgba(159,216,255,.35)); }
-canvas { width: 100%; max-width: 46rem; aspect-ratio: 1; touch-action: none; cursor: crosshair; border-radius: 16px; border: 1px solid rgba(255,255,255,.26); box-shadow: 0 24px 60px rgba(0,0,0,.45), 0 0 40px rgba(159,216,255,.12); }
-.row { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: .6rem 0; }
-button, label { font: inherit; font-size: .9rem; min-height: 44px; display: inline-flex; align-items: center; padding: .6rem 1.1rem; border: 1px solid rgba(255,255,255,.38); border-radius: 999px; background: rgba(255,255,255,.07); box-shadow: inset 0 1px 0 rgba(255,255,255,.28); color: inherit; cursor: pointer; }
-button:hover, label:hover { background: rgba(255,255,255,.16); }
-button[aria-pressed="true"] { background: linear-gradient(180deg, #fff 0%, #d4e8ff 45%, #9fd8ff 52%, #d7c4ff 100%); color: #0a0c20; border-color: transparent; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font-family: var(--font); line-height: 1.5; -webkit-font-smoothing: antialiased;
+  padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(191, 90, 242, 0.2), transparent 70%), var(--bg); }
+a { color: var(--blue-hi); }
+.nav {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: env(safe-area-inset-top, 0px) 16px 0;
+  background: rgba(22, 22, 23, 0.72); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--line); font-size: 0.85rem;
+}
+.nav > * { flex: 1; }
+.back { color: var(--ink); text-decoration: none; padding: 12px 0; opacity: 0.85; }
+.back:hover { opacity: 1; }
+.nav-title { text-align: center; font-weight: 600; }
+.nav-spacer { visibility: hidden; }
+main { max-width: 56rem; margin: 0 auto; padding: 0 16px 48px; }
+.hero { text-align: center; padding: clamp(28px, 6vw, 56px) 0 clamp(20px, 4vw, 32px); }
+.eyebrow { margin: 0 0 8px; font-size: 1.05rem; font-weight: 600; color: #bf5af2; }
+h1 {
+  margin: 0; font-size: clamp(2.3rem, 8vw, 4.6rem); line-height: 1.05; font-weight: 700; letter-spacing: -0.035em; text-wrap: balance;
+  background: linear-gradient(180deg, #ffffff 30%, #a1a1a6 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.lede { margin: 18px auto 0; max-width: 34rem; font-size: clamp(1.05rem, 2.6vw, 1.45rem); color: var(--mute); text-wrap: balance; }
+figure { margin: 0; }
+canvas {
+  display: block; width: 100%; max-width: 46rem; margin: 0 auto; aspect-ratio: 1; touch-action: pan-y; cursor: crosshair;
+  border-radius: 28px; background: #000; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 120px rgba(191, 90, 242, 0.14);
+}
+figcaption { margin: 14px auto 0; max-width: 34rem; text-align: center; font-size: 0.9rem; color: var(--mute); }
+.controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 20px; margin-top: 22px; }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--fill); }
+.row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+button, label.btn {
+  display: inline-flex; align-items: center; justify-content: center; font: inherit; font-size: 0.92rem; color: var(--ink); min-height: 44px; padding: 0 20px; cursor: pointer;
+  border: 0; border-radius: 999px; background: var(--fill); transition: background 0.2s, transform 0.2s;
+}
+button:hover, label.btn:hover { background: rgba(142, 142, 147, 0.36); }
+button:active, label.btn:active { transform: scale(0.97); }
+.seg button { background: transparent; min-height: 38px; padding: 0 16px; font-size: 0.88rem; }
+.seg button[aria-pressed="true"] { background: var(--raised); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
+button.toggle[aria-pressed="true"] { background: var(--ink); color: #000; }
+label.primary { background: var(--blue); color: #fff; font-weight: 500; }
+label.primary:hover { background: #0077ed; }
 input[type="file"] { position: absolute; opacity: 0; width: 1px; height: 1px; }
-label:focus-within, button:focus-visible, a:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
-a { color: var(--ice); }
-#status, small { color: var(--mute); }
+button:focus-visible, label:focus-within, a:focus-visible { outline: 2px solid var(--blue-hi); outline-offset: 3px; }
+.privacy { margin: 26px 0 0; text-align: center; font-size: 0.82rem; color: var(--mute); }
+@media (max-width: 560px) { canvas { border-radius: 20px; } }
+@media (prefers-reduced-motion: reduce) { button, label.btn { transition: none; } button:active, label.btn:active { transform: none; } }
 </style>
 </head>
 <body>
-<h1>Amaan</h1>
-<p id="status" role="status">Move to tilt. Tap to burst. Drop in a photo to redraw it with my name.</p>
-<canvas id="art" width="1200" height="1200" role="img" aria-label="A picture drawn with letters from the name Amaan in many scripts"></canvas>
-<div class="row" id="modes">
-  <button type="button" data-mode="float">Float</button>
-  <button type="button" data-mode="swirl">Swirl</button>
-  <button type="button" data-mode="melt">Melt</button>
-</div>
-<div class="row">
-  <label>Use a photo<input id="photo" type="file" accept="image/*"></label>
-  <button id="letter" type="button">Back to A</button>
-  <button id="trails" type="button" aria-pressed="false">Trails</button>
-  <button id="save" type="button">Save picture</button>
-</div>
-<p><small>Your photo stays in your browser and is not uploaded by this page.</small></p>
-<p><a href="../">Back to portfolio</a></p>
+<nav class="nav" aria-label="Site">
+  <a class="back" href="https://sloth-zip.github.io/">&lsaquo; Portfolio</a>
+  <span class="nav-title">Name Art</span>
+  <span class="nav-spacer" aria-hidden="true"></span>
+</nav>
+<main>
+  <header class="hero">
+    <p class="eyebrow">Name Art</p>
+    <h1>Amaan, in every script.</h1>
+    <p class="lede">One name, written in 22 scripts and drawn as a picture made of letters.</p>
+  </header>
+
+  <figure>
+    <canvas id="art" width="1200" height="1200" role="img" aria-label="A picture drawn with letters from the name Amaan in many scripts"></canvas>
+    <figcaption id="status" role="status">Move your pointer to tilt it. Tap to scatter the letters.</figcaption>
+  </figure>
+
+  <section class="controls" aria-label="Controls">
+    <div class="seg" id="shapes" role="group" aria-label="Shape">
+      <button type="button" data-shape="A">Letter A</button>
+      <button type="button" data-shape="Heart">Heart</button>
+      <button type="button" data-shape="Ring">Ring</button>
+    </div>
+    <div class="seg" id="modes" role="group" aria-label="Motion">
+      <button type="button" data-mode="float">Float</button>
+      <button type="button" data-mode="swirl">Swirl</button>
+      <button type="button" data-mode="melt">Melt</button>
+    </div>
+    <div class="row">
+      <label class="btn primary">Use a photo<input id="photo" type="file" accept="image/*"></label>
+      <button id="trails" class="toggle" type="button" aria-pressed="false">Trails</button>
+      <button id="save" type="button">Save picture</button>
+    </div>
+  </section>
+  <p class="privacy">Your photo stays in your browser and is not uploaded by this page.</p>
+</main>
 <script>
 const NAMES = ["Amaan","अमान","أمان","আমান","அமான்","అమాన్","ಅಮಾನ್","അമാൻ","અમાન","ਅਮਾਨ","ଅମାନ","Аман","Αμάν","אמאן","アマーン","아만","阿曼","อามาน","ამან","Աման","አማን","අමාන්"];
 const split = (s) => (window.Intl && Intl.Segmenter ? Array.from(new Intl.Segmenter().segment(s), (p) => p.segment) : Array.from(s));
@@ -51,7 +113,8 @@ const $ = (id) => document.getElementById(id);
 const canvas = $("art");
 const ctx = canvas.getContext("2d");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let dots = [], mode = "float", trails = false;
+const HINT = "Move your pointer to tilt it. Tap to scatter the letters.";
+let dots = [], order = [], mode = "float", trails = false;
 let pointer = null, yaw = 0, pitch = 0;
 
 // Turn any picture into letters: one per grid square, bright squares come forward.
@@ -68,9 +131,10 @@ function build(source) {
       dots.push({ text: LETTERS[next++ % LETTERS.length], colour: `rgb(${r},${g},${b})`,
         hx: x - SIZE / 2, hy: y - SIZE / 2, hz: (light - 0.5) * 220,
         x: (Math.random() - 0.5) * SIZE, y: (Math.random() - 0.5) * SIZE, z: (Math.random() - 0.5) * SIZE,
-        vx: 0, vy: 0, vz: 0 });
+        vx: 0, vy: 0, vz: 0, sx: 0, sy: 0, ss: 1, sz: 0 });
     }
   }
+  order = dots.slice();
 }
 
 function blank() {
@@ -79,14 +143,35 @@ function blank() {
   return c;
 }
 
-function letterA() {
-  const c = blank(), g = c.getContext("2d");
-  const fill = g.createLinearGradient(250, 200, 950, 1000);
-  fill.addColorStop(0, "#22d3ee");
-  fill.addColorStop(0.5, "#a78bfa");
-  fill.addColorStop(1, "#f472b6");
-  g.fillStyle = fill;
-  g.fill(new Path2D("M505 190H695L1000 1000H800L735 830H465L400 1000H200Z M600 420L522 665H678Z"), "evenodd");
+function gradient(g) {
+  const fill = g.createLinearGradient(200, 150, 1000, 1050);
+  fill.addColorStop(0, "#64d2ff");
+  fill.addColorStop(0.5, "#bf5af2");
+  fill.addColorStop(1, "#ff6482");
+  return fill;
+}
+
+const SHAPES = {
+  A(g) {
+    g.fillStyle = gradient(g);
+    g.fill(new Path2D("M505 190H695L1000 1000H800L735 830H465L400 1000H200Z M600 420L522 665H678Z"), "evenodd");
+  },
+  Heart(g) {
+    g.fillStyle = gradient(g);
+    g.fill(new Path2D("M600 1030C250 790 130 570 130 400C130 250 250 150 380 150C480 150 560 205 600 290C640 205 720 150 820 150C950 150 1070 250 1070 400C1070 570 950 790 600 1030Z"));
+  },
+  Ring(g) {
+    g.strokeStyle = gradient(g);
+    g.lineWidth = 190;
+    g.beginPath();
+    g.arc(600, 600, 380, 0, Math.PI * 2);
+    g.stroke();
+  },
+};
+
+function shape(name) {
+  const c = blank();
+  SHAPES[name](c.getContext("2d"));
   return c;
 }
 
@@ -110,9 +195,11 @@ function move(t) {
 }
 
 function paint() {
-  ctx.fillStyle = trails ? "rgba(5,5,6,0.25)" : "#050506";
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = trails ? "rgba(0,0,0,0.22)" : "#000";
   ctx.fillRect(0, 0, SIZE, SIZE);
-  ctx.font = "700 14px sans-serif";
+  ctx.font = '700 15px -apple-system, "SF Pro Text", "Noto Sans", "Segoe UI", sans-serif';
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
@@ -122,10 +209,21 @@ function paint() {
     const z1 = d.z * cy - d.x * sy;
     const y = d.y * cp - z1 * sp;
     const z = d.y * sp + z1 * cp;
-    const scale = 1600 / Math.max(400, 1600 - z);
-    ctx.fillStyle = d.colour;
-    ctx.fillText(d.text, SIZE / 2 + x * scale, SIZE / 2 + y * scale);
+    d.ss = 1600 / Math.max(400, 1600 - z);
+    d.sx = SIZE / 2 + x * d.ss;
+    d.sy = SIZE / 2 + y * d.ss;
+    d.sz = z;
   }
+  // Far letters first, so near letters sit on top of them.
+  order.sort((a, b) => a.sz - b.sz);
+  for (const d of order) {
+    ctx.globalAlpha = Math.max(0.5, Math.min(1, 0.7 + (d.ss - 0.8) * 1.4));
+    ctx.setTransform(d.ss, 0, 0, d.ss, d.sx, d.sy);
+    ctx.fillStyle = d.colour;
+    ctx.fillText(d.text, 0, 0);
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
 }
 
 function settle() {
@@ -155,6 +253,7 @@ function usePhoto(file) {
     const side = Math.min(img.width, img.height);
     c.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, SIZE, SIZE);
     URL.revokeObjectURL(img.src);
+    document.querySelectorAll("#shapes button").forEach((b) => b.setAttribute("aria-pressed", "false"));
     show(c);
     $("status").textContent = "Your photo, redrawn with my name.";
   };
@@ -178,14 +277,19 @@ canvas.onpointerdown = (e) => {
   }
 };
 
-const setMode = (name) => {
-  mode = name;
-  document.querySelectorAll("#modes button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === name)));
-};
-document.querySelectorAll("#modes button").forEach((b) => { b.onclick = () => setMode(b.dataset.mode); });
+function choose(selector, attr, apply) {
+  const buttons = document.querySelectorAll(selector);
+  const pick = (value) => {
+    apply(value);
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[attr] === value)));
+  };
+  buttons.forEach((b) => { b.onclick = () => pick(b.dataset[attr]); });
+  return pick;
+}
+const setMode = choose("#modes button", "mode", (name) => { mode = name; });
+const setShape = choose("#shapes button", "shape", (name) => { show(shape(name)); $("status").textContent = HINT; });
 $("trails").onclick = () => { trails = !trails; $("trails").setAttribute("aria-pressed", String(trails)); };
 $("photo").onchange = (e) => { usePhoto(e.target.files[0]); e.target.value = ""; };
-$("letter").onclick = () => show(letterA());
 addEventListener("dragover", (e) => e.preventDefault());
 addEventListener("drop", (e) => { e.preventDefault(); usePhoto(e.dataTransfer.files[0]); });
 
@@ -197,13 +301,13 @@ $("save").onclick = () => {
   paint();
   trails = keep;
   const link = document.createElement("a");
-  link.download = "amaan-pfp.png";
+  link.download = "amaan-name-art.png";
   link.href = canvas.toDataURL();
   link.click();
 };
 
 setMode("float");
-show(letterA());
+setShape("A");
 if (!calm) requestAnimationFrame(frame);
 </script>
 </body>
