@@ -6,6 +6,12 @@
 <title>Name Art</title>
 <meta name="description" content="Amaan's name drawn in 22 scripts as an interactive 3D picture. Tilt it, scatter it, or drop in a photo.">
 <meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Name Art">
+<meta property="og:description" content="Amaan's name drawn in 22 scripts as an interactive 3D picture. Type your own name to make yours.">
+<meta property="og:image" content="https://sloth-zip.github.io/name-art/og.jpg">
+<meta property="og:url" content="https://sloth-zip.github.io/name-art/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -47,6 +53,14 @@ canvas {
 }
 figcaption { margin: 14px auto 0; max-width: 34rem; text-align: center; font-size: 0.9rem; color: var(--mute); }
 .controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 20px; margin-top: 22px; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.namebar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+.namebar input { flex: 1 1 16rem; max-width: 26rem; min-height: 44px; padding: 0 20px; font: inherit; font-size: 1rem; color: var(--ink); background: var(--fill); border: 1px solid transparent; border-radius: 999px; }
+.namebar input::placeholder { color: var(--mute); }
+.namebar input:focus-visible { outline: 2px solid var(--blue-hi); outline-offset: 2px; background: rgba(118, 118, 128, 0.36); }
+button.primary { background: var(--blue); color: #fff; font-weight: 500; }
+button.primary:hover { background: #0077ed; }
+button[hidden] { display: none; }
 .seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--fill); }
 .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
 button, label.btn {
@@ -76,8 +90,8 @@ button:focus-visible, label:focus-within, a:focus-visible { outline: 2px solid v
 <main>
   <header class="hero">
     <p class="eyebrow">Name Art</p>
-    <h1>Amaan, in every script.</h1>
-    <p class="lede">One name, written in 22 scripts and drawn as a picture made of letters.</p>
+    <h1 id="headline">Amaan, in every script.</h1>
+    <p class="lede" id="lede">One name, written in 22 scripts and drawn as a picture made of letters.</p>
   </header>
 
   <figure>
@@ -86,6 +100,12 @@ button:focus-visible, label:focus-within, a:focus-visible { outline: 2px solid v
   </figure>
 
   <section class="controls" aria-label="Controls">
+    <form id="namebar" class="namebar" autocomplete="off">
+      <label class="sr" for="name">Your name</label>
+      <input id="name" name="name" type="text" maxlength="80" placeholder="Type your name, in any script">
+      <button class="primary" type="submit">Draw it</button>
+      <button id="reset" type="button" hidden>Back to Amaan</button>
+    </form>
     <div class="seg" id="shapes" role="group" aria-label="Shape">
       <button type="button" data-shape="A">Letter A</button>
       <button type="button" data-shape="Heart">Heart</button>
@@ -100,6 +120,7 @@ button:focus-visible, label:focus-within, a:focus-visible { outline: 2px solid v
       <label class="btn primary">Use a photo<input id="photo" type="file" accept="image/*"></label>
       <button id="trails" class="toggle" type="button" aria-pressed="false">Trails</button>
       <button id="save" type="button">Save picture</button>
+      <button id="share" type="button">Copy link</button>
     </div>
   </section>
   <p class="privacy">Your photo stays in your browser and is not uploaded by this page.</p>
@@ -107,7 +128,9 @@ button:focus-visible, label:focus-within, a:focus-visible { outline: 2px solid v
 <script>
 const NAMES = ["Amaan","अमान","أمان","আমান","அமான்","అమాన్","ಅಮಾನ್","അമാൻ","અમાન","ਅਮਾਨ","ଅମାନ","Аман","Αμάν","אמאן","アマーン","아만","阿曼","อามาน","ამან","Աման","አማን","අමාන්"];
 const split = (s) => (window.Intl && Intl.Segmenter ? Array.from(new Intl.Segmenter().segment(s), (p) => p.segment) : Array.from(s));
-const LETTERS = NAMES.flatMap(split);
+const DEFAULT_LETTERS = NAMES.flatMap(split);
+let LETTERS = DEFAULT_LETTERS;
+let currentSource = null, custom = false;
 const SIZE = 1200, CELL = 15;
 const $ = (id) => document.getElementById(id);
 const canvas = $("art");
@@ -240,6 +263,7 @@ function frame(t) {
 }
 
 function show(source) {
+  currentSource = source;
   build(source);
   if (calm) { settle(); paint(); }
 }
@@ -301,10 +325,35 @@ $("save").onclick = () => {
   paint();
   trails = keep;
   const link = document.createElement("a");
-  link.download = "amaan-name-art.png";
+  link.download = custom ? "name-art.png" : "amaan-name-art.png";
   link.href = canvas.toDataURL();
   link.click();
 };
+
+// Type any name, in any script. Separate several with commas.
+function setNames(text, quiet) {
+  const parts = text.split(",").map((t) => t.trim().slice(0, 30)).filter(Boolean).slice(0, 12);
+  custom = parts.length > 0;
+  LETTERS = custom ? parts.flatMap(split).filter((ch) => ch.trim()) : DEFAULT_LETTERS;
+  if (!LETTERS.length) { LETTERS = DEFAULT_LETTERS; custom = false; }
+  $("headline").textContent = custom ? `${parts[0]}.` : "Amaan, in every script.";
+  $("lede").textContent = custom ? "Drawn with the letters of your name." : "One name, written in 22 scripts and drawn as a picture made of letters.";
+  $("reset").hidden = !custom;
+  try { history.replaceState(null, "", custom ? "#name=" + encodeURIComponent(parts.join(",")) : location.pathname + location.search); } catch (e) {}
+  if (currentSource) show(currentSource);
+  if (!quiet) $("status").textContent = custom ? "Drawn with your name. Copy the link to share it." : HINT;
+}
+$("namebar").onsubmit = (e) => { e.preventDefault(); setNames($("name").value); };
+$("reset").onclick = () => { $("name").value = ""; setNames(""); };
+$("share").onclick = () => {
+  const done = () => { $("status").textContent = "Link copied."; };
+  const fail = () => { $("status").textContent = "Copy the address from your browser bar to share this."; };
+  try { navigator.clipboard.writeText(location.href).then(done, fail); } catch (e) { fail(); }
+};
+try {
+  const saved = location.hash.match(/^#name=(.+)$/);
+  if (saved) { const text = decodeURIComponent(saved[1]); $("name").value = text; setNames(text, true); }
+} catch (e) {}
 
 setMode("float");
 setShape("A");
