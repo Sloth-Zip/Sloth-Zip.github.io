@@ -235,17 +235,78 @@ html { -webkit-text-size-adjust: 100%; }
   .ring { transform: rotateY(-25deg); }
   .tilt { transition: none; }
 }
+
+/* ---- Extras: progress, stats, filters, playground, quick jump, sparkle trail ---- */
+.prog { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 70; transform-origin: 0 50%; transform: scaleX(var(--sp, 0)); background: var(--iri); box-shadow: 0 0 12px rgba(159, 216, 255, 0.8); pointer-events: none; }
+#trail { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; }
+.js .reveal { opacity: 0; transform: translate3d(0, 28px, 0); transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: var(--d, 0ms); }
+.js .reveal.in { opacity: 1; transform: none; }
+
+.stats { padding-block: 40px 10px; }
+.statrow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.statrow li { text-align: center; padding: 22px 10px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.22); background: var(--glass); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+.statrow b { display: block; font-family: var(--f-display); font-weight: 400; font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; background: linear-gradient(180deg, #fff, #c4cdf0 40%, #6c76a8 52%, #d9e3ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.statrow span { display: block; margin-top: 6px; font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ice); }
+@media (max-width: 640px) { .statrow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.filters { display: flex; flex-wrap: wrap; gap: 10px; margin: -6px 0 26px; }
+.fchip { font-family: var(--f-mono); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 999px; min-height: 44px; padding: 0 20px; cursor: pointer; transition: background 0.2s, transform 0.2s; }
+.fchip:hover { background: rgba(255, 255, 255, 0.14); transform: translateY(-1px); }
+.fchip[aria-pressed="true"] { color: #0a0c20; border-color: transparent; background: linear-gradient(180deg, #fff, #d4e8ff 45%, #9fd8ff 52%, #d7c4ff); }
+.fchip em { font-style: normal; opacity: 0.7; margin-left: 6px; }
+.tile[hidden] { display: none; }
+
+.play { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(22px, 4vw, 44px); align-items: start; }
+@media (max-width: 820px) { .play { grid-template-columns: 1fr; } }
+.play p { margin: 0 0 14px; font-weight: 300; font-size: 1.05rem; }
+.gates { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+.gbtn { font-family: var(--f-mono); font-size: 1.05rem; min-width: 52px; min-height: 52px; color: var(--ink); background: linear-gradient(160deg, rgba(255, 255, 255, 0.22), rgba(159, 216, 255, 0.1) 50%, rgba(201, 168, 255, 0.18)); border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 12px; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); transition: transform 0.15s, box-shadow 0.15s; }
+.gbtn:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 8px 24px rgba(159, 216, 255, 0.3); }
+.gbtn:active { transform: scale(0.95); }
+.seq { font-family: var(--f-mono); font-size: 0.9rem; letter-spacing: 0.06em; color: var(--ice); min-height: 1.6em; overflow-wrap: anywhere; }
+.pbtns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+.note2 { color: var(--mute); font-size: 0.95rem !important; min-height: 3em; }
+.pcol { min-width: 0; }
+.bloch2 { display: grid; place-items: center; }
+.bloch2 canvas { width: min(100%, 230px); aspect-ratio: 1; }
+.pbars { display: grid; gap: 10px; margin-top: 6px; }
+.pbar { display: grid; grid-template-columns: 3.4rem 1fr 3.4rem; align-items: center; gap: 10px; font-family: var(--f-mono); font-size: 0.85rem; }
+.ptrack { height: 16px; border-radius: 8px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.pfill { display: block; height: 100%; width: 0; border-radius: 8px; background: var(--iri); transition: width 0.35s ease; }
+.pct2 { text-align: right; color: var(--mute); font-variant-numeric: tabular-nums; }
+.shots2 { margin-top: 18px; min-height: 2.2em; font-family: var(--f-mono); font-size: 0.85rem; color: var(--mute); }
+.shots2 .pfill { background: linear-gradient(90deg, #ff9ad5, #c9a8ff); }
+.link2 { display: inline-block; margin-top: 16px; font-family: var(--f-mono); font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ice); text-decoration: none; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.link2:hover { color: var(--pink); border-color: var(--pink); }
+
+.jump { position: fixed; z-index: 45; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) + 12px)); min-height: 48px; padding: 0 20px; border-radius: 999px; cursor: pointer; font-family: var(--f-mono); font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); background: rgba(14, 16, 40, 0.7); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 30px rgba(0, 0, 0, 0.4); }
+.jump kbd { font-family: inherit; margin-left: 10px; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.35); color: var(--ice); }
+@media (hover: none) { .jump kbd { display: none; } }
+.pal { position: fixed; inset: 0; z-index: 90; display: grid; align-items: start; justify-items: center; padding: max(12vh, 70px) 16px 16px; background: rgba(4, 5, 16, 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.pal[hidden] { display: none; }
+.pal .win { width: min(560px, 100%); }
+.pal input { width: 100%; font: inherit; font-size: 1.05rem; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: 18px 20px; outline: none; }
+.pal input:focus-visible { box-shadow: inset 0 -2px 0 var(--ice); }
+.pal ul { list-style: none; margin: 0; padding: 8px; max-height: min(52vh, 420px); overflow-y: auto; }
+.pal li { display: flex; justify-content: space-between; gap: 14px; align-items: center; min-height: 44px; padding: 8px 14px; border-radius: 10px; cursor: pointer; }
+.pal li small { font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ice); white-space: nowrap; }
+.pal li[aria-selected="true"], .pal li:hover { background: linear-gradient(90deg, rgba(159, 216, 255, 0.28), rgba(201, 168, 255, 0.22), rgba(255, 154, 213, 0.22)); }
+.pal .none { padding: 18px; color: var(--mute); cursor: default; }
+@media (prefers-reduced-motion: reduce) { .js .reveal { opacity: 1; transform: none; transition: none; } .pfill { transition: none; } .prog, #trail { display: none; } }
 </style>
 
 </head>
 <body>
 <a class="skip" href="#about">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<canvas id="trail" aria-hidden="true"></canvas>
 <nav aria-label="Main">
   <div class="pill">
     <a class="mark" href="#top">AN</a>
     <div class="links">
       <a href="#about">About</a>
       <a href="#work">Work</a>
+      <a href="#playground">Try it</a>
       <a href="#interests">Interests</a>
       <a href="Amaan-Naik-Resume.pdf" target="_blank" rel="noopener">Resume<span class="sr"> (PDF, opens in a new tab)</span></a>
       <a class="hi" href="#contact">Say hi</a>
@@ -296,6 +357,17 @@ html { -webkit-text-size-adjust: 100%; }
     </div>
   </div>
 
+  <section class="stats" aria-label="At a glance">
+    <div class="wrap">
+      <ul class="statrow">
+        <li><b data-count="10">10</b><span>Projects built</span></li>
+        <li><b data-count="6">6</b><span>Languages</span></li>
+        <li><b data-count="4">4</b><span>Cafe branches signed</span></li>
+        <li><b data-count="5">5</b><span>Hobbies</span></li>
+      </ul>
+    </div>
+  </section>
+
   <section id="about">
     <div class="wrap">
       <div class="head"><small>Hello</small><h2>About me</h2></div>
@@ -324,6 +396,13 @@ html { -webkit-text-size-adjust: 100%; }
   <section id="work">
     <div class="wrap">
       <div class="head"><small>Portfolio</small><h2>Projects</h2></div>
+      <div class="filters" role="group" aria-label="Filter projects">
+        <button class="fchip" type="button" data-f="all" aria-pressed="true">All<em>10</em></button>
+        <button class="fchip" type="button" data-f="js" aria-pressed="false">JavaScript<em>6</em></button>
+        <button class="fchip" type="button" data-f="py" aria-pressed="false">Python<em>2</em></button>
+        <button class="fchip" type="button" data-f="cs" aria-pressed="false">C++ &amp; SQL<em>2</em></button>
+      </div>
+      <p class="sr" id="fstatus" role="status"></p>
       <div class="grid">
         <article class="win tilt tile">
           <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>name_art.html</span></div>
@@ -369,6 +448,43 @@ html { -webkit-text-size-adjust: 100%; }
     </div>
   </section>
 
+  <section id="playground">
+    <div class="wrap">
+      <div class="head"><small>Try it</small><h2>Qubit playground</h2></div>
+      <div class="win">
+        <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>qubit.exe</span></div>
+        <div class="body play">
+          <div class="pcol">
+            <p>One qubit that starts as 0. Add gates and watch the odds change. Then measure it 1000 times.</p>
+            <div class="gates" role="group" aria-label="Quantum gates">
+              <button class="gbtn" type="button" data-g="H">H</button>
+              <button class="gbtn" type="button" data-g="X">X</button>
+              <button class="gbtn" type="button" data-g="Y">Y</button>
+              <button class="gbtn" type="button" data-g="Z">Z</button>
+              <button class="gbtn" type="button" data-g="S">S</button>
+              <button class="gbtn" type="button" data-g="T">T</button>
+            </div>
+            <p class="seq" id="qseq" aria-live="polite">Gates: none yet</p>
+            <p class="note2" id="qnote">Try H. It turns a definite 0 into a 50/50 mix of 0 and 1.</p>
+            <div class="pbtns">
+              <button class="btn" id="qmeasure" type="button">Measure 1000 times</button>
+              <button class="btn" id="qreset" type="button">Reset</button>
+            </div>
+            <a class="link2" href="https://sloth-zip.github.io/quantum-circuit-lab/" target="_blank" rel="noopener">Open the full Quantum Circuit Lab<span class="sr"> (opens in a new tab)</span> &rarr;</a>
+          </div>
+          <div class="pcol">
+            <div class="bloch2"><canvas id="qbloch" width="230" height="230" role="img" aria-label="Bloch sphere showing the qubit state"></canvas></div>
+            <div class="pbars" aria-label="Chance of each result">
+              <div class="pbar"><span>0</span><span class="ptrack"><span class="pfill" id="qb0"></span></span><span class="pct2" id="qp0">100%</span></div>
+              <div class="pbar"><span>1</span><span class="ptrack"><span class="pfill" id="qb1"></span></span><span class="pct2" id="qp1">0%</span></div>
+            </div>
+            <div class="shots2" id="qshots" aria-live="polite">Press measure to see 1000 results.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="interests">
     <div class="wrap">
       <div class="head"><small>Hover to pause</small><h2>Skills &amp; interests</h2></div>
@@ -408,6 +524,13 @@ html { -webkit-text-size-adjust: 100%; }
   </section>
 </main>
 
+<button class="jump" id="jump" type="button" aria-haspopup="dialog">Jump<kbd>/</kbd></button>
+<div class="pal" id="pal" role="dialog" aria-modal="true" aria-label="Quick jump" hidden>
+  <div class="win">
+    <input id="palq" type="text" role="combobox" aria-expanded="true" aria-controls="pall" aria-autocomplete="list" placeholder="Jump to a section, project or link" autocomplete="off" spellcheck="false">
+    <ul id="pall" role="listbox" aria-label="Results"></ul>
+  </div>
+</div>
 <footer>
   <div class="wrap">&copy; 2026 Amaan Naik &middot; Made with chrome and WebGL</div>
 </footer>
@@ -440,6 +563,189 @@ html { -webkit-text-size-adjust: 100%; }
     });
     el.addEventListener("pointerleave", function () { el.style.setProperty("--rx", "0deg"); el.style.setProperty("--ry", "0deg"); });
   });
+})();
+</script>
+
+<script>
+/* Extras: reveal, progress, stats count-up, project filter, qubit playground, quick jump, sparkle trail */
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var root = document.documentElement;
+  var clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
+
+  /* Scroll progress */
+  var tick = false;
+  function prog() { tick = false; var m = root.scrollHeight - innerHeight; root.style.setProperty("--sp", m > 0 ? clamp(scrollY / m, 0, 1).toFixed(4) : 0); }
+  addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(prog); } }, { passive: true });
+  prog();
+
+  /* Reveal on scroll and stat count-up */
+  var counts = document.querySelectorAll("[data-count]");
+  function countUp(el) {
+    var end = +el.dataset.count, t0 = performance.now(), dur = 1300;
+    (function step(t) { var k = clamp((t - t0) / dur, 0, 1); el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); })(t0);
+  }
+  if ("IntersectionObserver" in window && !reduce) {
+    root.classList.add("js");
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("in"); io.unobserve(e.target);
+        var c = e.target.querySelector("[data-count]"); if (c) countUp(c);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -5% 0px" });
+    var lastP = null, n = 0;
+    document.querySelectorAll("#about .win, #playground .win, #interests .win, .contact .win, .head, .statrow li").forEach(function (el) {
+      el.classList.add("reveal");
+      if (el.parentNode === lastP) n++; else { n = 0; lastP = el.parentNode; }
+      el.style.setProperty("--d", Math.min(n, 4) * 90 + "ms");
+      io.observe(el);
+    });
+  }
+
+  /* Project filter */
+  var CAT = { "Name Art": "js", "Air Draw": "js", "Quantum Circuit Lab": "js", "Logic Gate Simulator": "js", "CPU Scheduler Visualizer": "js", "HR Flashcards": "js", "Snake Game": "py", "Free Games Alert": "py", "Student Record System": "cs", "Store Database": "cs" };
+  var tiles = Array.prototype.slice.call(document.querySelectorAll(".tile"));
+  tiles.forEach(function (t) { var h = t.querySelector("h3"); t.dataset.cat = (h && CAT[h.textContent.trim()]) || "js"; });
+  var chips = document.querySelectorAll(".fchip"), fs = document.getElementById("fstatus");
+  chips.forEach(function (c) {
+    c.addEventListener("click", function () {
+      var f = c.dataset.f, shown = 0;
+      chips.forEach(function (x) { x.setAttribute("aria-pressed", String(x === c)); });
+      tiles.forEach(function (t) { var ok = f === "all" || t.dataset.cat === f; t.hidden = !ok; if (ok) shown++; });
+      fs.textContent = "Showing " + shown + " project" + (shown === 1 ? "" : "s");
+    });
+  });
+
+  /* Qubit playground */
+  var S = Math.SQRT1_2;
+  var G = { H: [[S, 0, S, 0], [S, 0, -S, 0]], X: [[0, 0, 1, 0], [1, 0, 0, 0]], Y: [[0, 0, 0, -1], [0, 1, 0, 0]], Z: [[1, 0, 0, 0], [0, 0, -1, 0]], S: [[1, 0, 0, 0], [0, 0, 0, 1]], T: [[1, 0, 0, 0], [0, 0, S, S]] };
+  var NOTE = { H: "H (Hadamard) makes an equal mix of 0 and 1. Do it twice and you are back.", X: "X flips the bit: 0 becomes 1 and 1 becomes 0.", Y: "Y flips the bit and adds a quarter turn of phase.", Z: "Z flips the sign of the 1 part. The odds do not change, but the phase does. Try H, Z, H.", S: "S adds a quarter turn of phase to the 1 part. Phase is invisible to a single measurement.", T: "T adds an eighth turn of phase. Try H, T, H to see phase turn into odds." };
+  var st, seq;
+  function reset() { st = [1, 0, 0, 0]; seq = []; render(); document.getElementById("qshots").textContent = "Press measure to see 1000 results."; document.getElementById("qnote").textContent = "Try H. It turns a definite 0 into a 50/50 mix of 0 and 1."; }
+  function apply(g) {
+    var m = G[g], a0r = st[0], a0i = st[1], a1r = st[2], a1i = st[3];
+    function cm(mr, mi, xr, xi) { return [mr * xr - mi * xi, mr * xi + mi * xr]; }
+    var p = cm(m[0][0], m[0][1], a0r, a0i), q = cm(m[0][2], m[0][3], a1r, a1i), r = cm(m[1][0], m[1][1], a0r, a0i), u = cm(m[1][2], m[1][3], a1r, a1i);
+    st = [p[0] + q[0], p[1] + q[1], r[0] + u[0], r[1] + u[1]];
+    seq.push(g); if (seq.length > 14) seq.shift();
+    document.getElementById("qnote").textContent = NOTE[g];
+    render();
+  }
+  var TH = -0.52, PH = 0.42;
+  function proj(x, y, z) { var x1 = x * Math.cos(TH) - y * Math.sin(TH), y1 = x * Math.sin(TH) + y * Math.cos(TH); return [x1, -(z * Math.cos(PH) - y1 * Math.sin(PH))]; }
+  function bloch(b) {
+    var cv = document.getElementById("qbloch"), dpr = window.devicePixelRatio || 1, W = 230;
+    cv.width = W * dpr; cv.height = W * dpr;
+    var g = cv.getContext("2d"); g.scale(dpr, dpr); g.clearRect(0, 0, W, W);
+    var cx = W / 2, cy = W / 2, R = 86, P = function (x, y, z) { var p = proj(x, y, z); return [cx + p[0] * R, cy + p[1] * R]; };
+    g.lineWidth = 1; g.strokeStyle = "rgba(255,255,255,0.4)"; g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.stroke();
+    g.strokeStyle = "rgba(255,255,255,0.2)";
+    [0, 1].forEach(function (k) { g.beginPath(); for (var a = 0; a <= 64; a++) { var t = a / 64 * 6.2832, p = k ? P(Math.cos(t), 0, Math.sin(t)) : P(Math.cos(t), Math.sin(t), 0); a ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.stroke(); });
+    [[0, 0, 1], [0, 0, -1], [1, 0, 0], [0, 1, 0]].forEach(function (v) { var e = P(v[0], v[1], v[2]); g.beginPath(); g.moveTo(cx, cy); g.lineTo(e[0], e[1]); g.stroke(); });
+    g.fillStyle = "#aab2d6"; g.font = "12px 'Share Tech Mono', monospace"; g.textAlign = "center"; g.textBaseline = "middle";
+    [["0", 0, 0, 1.2], ["1", 0, 0, -1.2], ["x", 1.2, 0, 0], ["y", 0, 1.2, 0]].forEach(function (l) { var e = P(l[1], l[2], l[3]); g.fillText(l[0], e[0], e[1]); });
+    var tip = P(b.x, b.y, b.z), gr = g.createLinearGradient(cx, cy, tip[0], tip[1]); gr.addColorStop(0, "#9fd8ff"); gr.addColorStop(1, "#ff9ad5");
+    g.strokeStyle = gr; g.lineWidth = 4; g.lineCap = "round"; g.beginPath(); g.moveTo(cx, cy); g.lineTo(tip[0], tip[1]); g.stroke();
+    g.fillStyle = "#fff"; g.shadowColor = "#ff9ad5"; g.shadowBlur = 14; g.beginPath(); g.arc(tip[0], tip[1], 6, 0, 6.2832); g.fill(); g.shadowBlur = 0;
+  }
+  function render() {
+    var p0 = st[0] * st[0] + st[1] * st[1], p1 = st[2] * st[2] + st[3] * st[3];
+    document.getElementById("qb0").style.width = (p0 * 100).toFixed(1) + "%"; document.getElementById("qb1").style.width = (p1 * 100).toFixed(1) + "%";
+    document.getElementById("qp0").textContent = Math.round(p0 * 100) + "%"; document.getElementById("qp1").textContent = Math.round(p1 * 100) + "%";
+    document.getElementById("qseq").textContent = "Gates: " + (seq.length ? seq.join(" \u2192 ") : "none yet");
+    var b = { x: 2 * (st[0] * st[2] + st[1] * st[3]), y: 2 * (st[0] * st[3] - st[1] * st[2]), z: p0 - p1 };
+    document.getElementById("qbloch").setAttribute("aria-label", "Bloch sphere. Chance of 0 is " + Math.round(p0 * 100) + " percent, chance of 1 is " + Math.round(p1 * 100) + " percent.");
+    bloch(b);
+  }
+  document.querySelectorAll(".gbtn").forEach(function (b) { b.addEventListener("click", function () { apply(b.dataset.g); }); });
+  document.getElementById("qreset").addEventListener("click", reset);
+  document.getElementById("qmeasure").addEventListener("click", function () {
+    var p1 = st[2] * st[2] + st[3] * st[3], ones = 0, i;
+    for (i = 0; i < 1000; i++) if (Math.random() < p1) ones++;
+    var el = document.getElementById("qshots");
+    el.innerHTML = "";
+    [["0", 1000 - ones, "#9fd8ff"], ["1", ones, "#ff9ad5"]].forEach(function (r) {
+      var row = document.createElement("div"); row.className = "pbar";
+      row.innerHTML = '<span>' + r[0] + '</span><span class="ptrack"><span class="pfill" style="width:' + (r[1] / 10) + '%"></span></span><span class="pct2">' + r[1] + '</span>';
+      el.appendChild(row);
+    });
+  });
+  reset();
+  var rz; addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(render, 150); });
+
+  /* Quick jump */
+  var pal = document.getElementById("pal"), q = document.getElementById("palq"), list = document.getElementById("pall"), jump = document.getElementById("jump");
+  var items = [], shown = [], sel = 0, opener = null;
+  function go(id) { var el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }
+  function ext(url) { var a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
+  function build() {
+    items = [["About me", "Section", function () { go("about"); }], ["Projects", "Section", function () { go("work"); }], ["Qubit playground", "Section", function () { go("playground"); }], ["Interests", "Section", function () { go("interests"); }], ["Contact", "Section", function () { go("contact"); }],
+      ["Open resume (PDF)", "Link", function () { ext("Amaan-Naik-Resume.pdf"); }],
+      ["Copy email address", "Action", function () { document.getElementById("copy").click(); go("contact"); }],
+      ["GitHub profile", "Link", function () { ext("https://github.com/Sloth-Zip"); }]];
+    tiles.forEach(function (t) {
+      var h = t.querySelector("h3"), a = t.querySelector(".repo");
+      if (h && a) items.push([h.textContent.trim(), "Project", function () { ext(a.href); }]);
+    });
+  }
+  function paint() {
+    var term = q.value.trim().toLowerCase();
+    shown = items.filter(function (it) { return !term || it[0].toLowerCase().indexOf(term) >= 0 || it[1].toLowerCase().indexOf(term) >= 0; });
+    sel = clamp(sel, 0, Math.max(0, shown.length - 1));
+    list.innerHTML = "";
+    if (!shown.length) { var li = document.createElement("li"); li.className = "none"; li.textContent = "Nothing found. Try another word."; list.appendChild(li); q.removeAttribute("aria-activedescendant"); return; }
+    shown.forEach(function (it, i) {
+      var li = document.createElement("li"); li.id = "po" + i; li.setAttribute("role", "option"); li.setAttribute("aria-selected", String(i === sel));
+      li.innerHTML = "<span></span><small></small>"; li.firstChild.textContent = it[0]; li.lastChild.textContent = it[1];
+      li.addEventListener("click", function () { choose(i); });
+      list.appendChild(li);
+    });
+    q.setAttribute("aria-activedescendant", "po" + sel);
+    var cur = document.getElementById("po" + sel); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest" });
+  }
+  function open() { if (!pal.hidden) return; opener = document.activeElement; if (!items.length) build(); pal.hidden = false; q.value = ""; sel = 0; paint(); q.focus(); }
+  function close() { if (pal.hidden) return; pal.hidden = true; if (opener && opener.focus) opener.focus(); }
+  function choose(i) { var it = shown[i]; if (!it) return; close(); setTimeout(it[2], 60); }
+  jump.addEventListener("click", open);
+  pal.addEventListener("click", function (e) { if (e.target === pal) close(); });
+  q.addEventListener("input", function () { sel = 0; paint(); });
+  q.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") { e.preventDefault(); sel = Math.min(shown.length - 1, sel + 1); paint(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(0, sel - 1); paint(); }
+    else if (e.key === "Enter") { e.preventDefault(); choose(sel); }
+    else if (e.key === "Tab") { e.preventDefault(); }
+  });
+  document.addEventListener("keydown", function (e) {
+    var tag = (document.activeElement && document.activeElement.tagName) || "";
+    if (e.key === "Escape") { close(); return; }
+    if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) { e.preventDefault(); pal.hidden ? open() : close(); return; }
+    if (e.key === "/" && !e.metaKey && !e.ctrlKey && tag !== "INPUT" && tag !== "TEXTAREA") { e.preventDefault(); open(); }
+  });
+
+  /* Sparkle trail */
+  if (!reduce && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    var cv = document.getElementById("trail"), cx = cv.getContext("2d"), parts = [], running = false, W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var COL = ["#9fd8ff", "#c9a8ff", "#ff9ad5", "#ffffff"];
+    function size() { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    size(); addEventListener("resize", size);
+    var lx = -99, ly = -99;
+    addEventListener("pointermove", function (e) {
+      var dx = e.clientX - lx, dy = e.clientY - ly;
+      if (dx * dx + dy * dy < 400) return;
+      lx = e.clientX; ly = e.clientY;
+      if (parts.length < 60) parts.push({ x: lx, y: ly, vx: (Math.random() - 0.5) * 0.8, vy: Math.random() * 0.8 + 0.2, r: 3 + Math.random() * 5, life: 1, c: COL[(Math.random() * COL.length) | 0] });
+      if (!running) { running = true; requestAnimationFrame(loop); }
+    });
+    function star(x, y, r) { cx.beginPath(); cx.moveTo(x, y - r); cx.quadraticCurveTo(x, y, x + r, y); cx.quadraticCurveTo(x, y, x, y + r); cx.quadraticCurveTo(x, y, x - r, y); cx.quadraticCurveTo(x, y, x, y - r); cx.fill(); }
+    function loop() {
+      cx.clearRect(0, 0, W, H);
+      parts = parts.filter(function (p) { return p.life > 0; });
+      parts.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.life -= 0.022; cx.globalAlpha = Math.max(0, p.life); cx.fillStyle = p.c; cx.shadowColor = p.c; cx.shadowBlur = 10; star(p.x, p.y, p.r * (0.5 + p.life * 0.6)); });
+      cx.globalAlpha = 1; cx.shadowBlur = 0;
+      if (parts.length) requestAnimationFrame(loop); else { running = false; cx.clearRect(0, 0, W, H); }
+    }
+  }
 })();
 </script>
 
