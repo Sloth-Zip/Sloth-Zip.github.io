@@ -438,7 +438,7 @@ html { -webkit-text-size-adjust: 100%; }
   var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
   camera.position.set(0, 0, 9);
 
-  /* Y2K sky reflection painted on a canvas */
+  /* Sky reflection painted on a canvas */
   var ec = document.createElement("canvas"); ec.width = 1024; ec.height = 512;
   var g = ec.getContext("2d");
   var grad = g.createLinearGradient(0, 0, 0, 512);
