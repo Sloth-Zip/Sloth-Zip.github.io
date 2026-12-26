@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quantum Circuit Lab</title>
+<meta name="description" content="Build quantum circuits by clicking gates onto wires. See the state vector, Bloch spheres and measurement results update as you build.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Quantum Circuit Lab">
+<meta property="og:description" content="Build quantum circuits and watch the state vector, Bloch spheres and measurements change live.">
+<meta property="og:image" content="https://sloth-zip.github.io/quantum-lab/og.jpg">
+<meta property="og:url" content="https://sloth-zip.github.io/quantum-lab/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#lab">Skip to the circuit</a>
+<nav class="nav" aria-label="Site">
+  <a class="back" href="../">&larr; Portfolio</a>
+  <span class="nav-title">Quantum Circuit Lab</span>
+  <span class="nav-spacer" aria-hidden="true">&larr; Portfolio</span>
+</nav>
+
+<header class="hero">
+  <p class="eyebrow">Quantum computing</p>
+  <h1>Build a circuit.<br>Watch the qubits.</h1>
+  <p class="lead">Pick a gate, click a wire, and the simulator runs your circuit instantly. Try a preset to see entanglement, or build your own.</p>
+</header>
+
+<main id="lab" class="lab">
+  <section class="panel" aria-labelledby="build-h">
+    <div class="panel-head">
+      <h2 id="build-h">Circuit</h2>
+      <div class="row">
+        <div class="seg" role="group" aria-label="Number of qubits" id="qubitSeg"></div>
+        <button class="btn ghost" id="undo" type="button">Undo</button>
+        <button class="btn ghost" id="clear" type="button">Clear</button>
+        <button class="btn" id="share" type="button">Copy link</button>
+      </div>
+    </div>
+
+    <div class="presets" id="presets" role="group" aria-label="Example circuits"></div>
+    <p class="note" id="presetNote">Start from an example or place your own gates.</p>
+
+    <div class="palette" id="palette" role="group" aria-label="Gates"></div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+
+    <div class="scroller" tabindex="0" aria-label="Circuit grid, scrolls sideways on small screens">
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="stepper">
+      <label for="stepRange">Run up to step <output id="stepOut">10</output></label>
+      <input id="stepRange" type="range" min="0" max="10" value="10">
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="out-h">
+    <div class="panel-head"><h2 id="out-h">Result</h2></div>
+    <div class="results">
+      <div>
+        <h3>Qubits on the Bloch sphere</h3>
+        <div class="blochs" id="blochs"></div>
+        <p class="hint">A dot on the surface is a pure state. A dot inside the sphere means the qubit is entangled with another one.</p>
+      </div>
+      <div>
+        <h3>Chance of each outcome</h3>
+        <div class="bars" id="bars"></div>
+        <p class="hint">Bar colour shows the phase of each outcome. Labels read qubit 0 first.</p>
+      </div>
+    </div>
+
+    <div class="shots">
+      <div class="panel-head">
+        <h3>Measure it</h3>
+        <button class="btn" id="measure" type="button">Measure 1024 times</button>
+      </div>
+      <div class="hist" id="hist" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="panel learn" aria-labelledby="learn-h">
+    <h2 id="learn-h">How to read this</h2>
+    <div class="cols">
+      <p><strong>Wires.</strong> Each row is one qubit, starting at 0. Gates act from left to right.</p>
+      <p><strong>Two-qubit gates.</strong> Pick CNOT, CZ or SWAP, click the first qubit, then another qubit in the same column.</p>
+      <p><strong>Entanglement.</strong> Build the Bell pair. Each qubit alone looks random, yet the two always agree.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">Quantum Circuit Lab by Amaan Naik. Runs in your browser, no data leaves your device.</footer>
+
+<script src="sim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
