@@ -137,7 +137,7 @@ const canvas = $("art");
 const ctx = canvas.getContext("2d");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const HINT = "Move your pointer to tilt it. Tap to scatter the letters.";
-let dots = [], order = [], mode = "float", trails = false;
+let dots = [], mode = "float", trails = false;
 let pointer = null, yaw = 0, pitch = 0;
 
 // Turn any picture into letters: one per grid square, bright squares come forward.
@@ -148,16 +148,43 @@ function build(source) {
   for (let y = CELL / 2; y < SIZE; y += CELL) {
     for (let x = CELL / 2; x < SIZE; x += CELL) {
       const i = (Math.floor(y) * SIZE + Math.floor(x)) * 4;
-      const [r, g, b, a] = data.slice(i, i + 4);
+      const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
       const light = (0.3 * r + 0.6 * g + 0.1 * b) / 255;
       if (a < 128 || light < 0.08) continue;
-      dots.push({ text: LETTERS[next++ % LETTERS.length], colour: `rgb(${r},${g},${b})`,
+      dots.push({ text: LETTERS[next++ % LETTERS.length], colour: `rgb(${Math.round(r / 17) * 17},${Math.round(g / 17) * 17},${Math.round(b / 17) * 17})`,
         hx: x - SIZE / 2, hy: y - SIZE / 2, hz: (light - 0.5) * 220,
         x: (Math.random() - 0.5) * SIZE, y: (Math.random() - 0.5) * SIZE, z: (Math.random() - 0.5) * SIZE,
         vx: 0, vy: 0, vz: 0, sx: 0, sy: 0, ss: 1, sz: 0 });
     }
   }
-  order = dots.slice();
+  stamp();
+}
+
+// Drawing text is slow, so each letter is drawn once onto a sheet and then copied from it every frame.
+const sheet = document.createElement("canvas");
+const sheetCtx = sheet.getContext("2d");
+const CW = 32, CH = 24, RES = 1.25, COLS = 64;
+function stamp() {
+  const cells = new Map();
+  for (const d of dots) {
+    const key = d.text + d.colour;
+    if (!cells.has(key)) cells.set(key, { n: cells.size, text: d.text, colour: d.colour });
+    d.cell = cells.get(key).n;
+  }
+  sheet.width = COLS * CW * RES;
+  sheet.height = Math.max(1, Math.ceil(cells.size / COLS)) * CH * RES;
+  sheetCtx.scale(RES, RES);
+  sheetCtx.font = '700 15px -apple-system, "SF Pro Text", "Noto Sans", "Segoe UI", sans-serif';
+  sheetCtx.textAlign = "center";
+  sheetCtx.textBaseline = "middle";
+  for (const c of cells.values()) {
+    sheetCtx.fillStyle = c.colour;
+    sheetCtx.fillText(c.text, (c.n % COLS) * CW + CW / 2, Math.floor(c.n / COLS) * CH + CH / 2, CW);
+  }
+  for (const d of dots) {
+    d.u = (d.cell % COLS) * CW * RES;
+    d.v = Math.floor(d.cell / COLS) * CH * RES;
+  }
 }
 
 function blank() {
@@ -217,15 +244,17 @@ function move(t) {
   }
 }
 
+// Letters are grouped by depth, which is much faster than sorting them all on every frame.
+const layers = Array.from({ length: 48 }, () => []);
+
 function paint() {
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const k = canvas.width / SIZE; // the canvas only has as many pixels as the screen can show
+  ctx.setTransform(k, 0, 0, k, 0, 0);
   ctx.globalAlpha = 1;
   ctx.fillStyle = trails ? "rgba(0,0,0,0.22)" : "#000";
   ctx.fillRect(0, 0, SIZE, SIZE);
-  ctx.font = '700 15px -apple-system, "SF Pro Text", "Noto Sans", "Segoe UI", sans-serif';
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
   const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  for (const layer of layers) layer.length = 0;
   for (const d of dots) {
     // Rotate the point, then shrink it the farther away it is.
     const x = d.x * cy + d.z * sy;
@@ -235,18 +264,25 @@ function paint() {
     d.ss = 1600 / Math.max(400, 1600 - z);
     d.sx = SIZE / 2 + x * d.ss;
     d.sy = SIZE / 2 + y * d.ss;
-    d.sz = z;
+    layers[Math.max(0, Math.min(47, Math.floor((z + 480) / 20)))].push(d);
   }
   // Far letters first, so near letters sit on top of them.
-  order.sort((a, b) => a.sz - b.sz);
-  for (const d of order) {
-    ctx.globalAlpha = Math.max(0.5, Math.min(1, 0.7 + (d.ss - 0.8) * 1.4));
-    ctx.setTransform(d.ss, 0, 0, d.ss, d.sx, d.sy);
-    ctx.fillStyle = d.colour;
-    ctx.fillText(d.text, 0, 0);
+  for (const layer of layers) {
+    for (const d of layer) {
+      ctx.globalAlpha = Math.max(0.5, Math.min(1, 0.7 + (d.ss - 0.8) * 1.4));
+      const w = CW * d.ss, h = CH * d.ss;
+      ctx.drawImage(sheet, d.u, d.v, CW * RES, CH * RES, d.sx - w / 2, d.sy - h / 2, w, h);
+    }
   }
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
+}
+
+// Match the canvas to its size on screen (never more than 1200 pixels wide).
+function resize() {
+  const want = Math.min(SIZE, Math.round(canvas.clientWidth * Math.min(devicePixelRatio || 1, 2))) || SIZE;
+  if (want === canvas.width) return;
+  canvas.width = canvas.height = want;
+  if (calm && dots.length) paint();
 }
 
 function settle() {
@@ -254,13 +290,27 @@ function settle() {
   yaw = pitch = 0;
 }
 
+// The motion runs at 60 steps a second on every screen, so 120 Hz phones don't play it twice as fast.
+const STEP = 1000 / 60;
+let before = null, owed = 0, clock = 0, onScreen = true;
 function frame(t) {
-  yaw += ((pointer ? (pointer.x - 0.5) * 0.9 : Math.sin(t / 2500) * 0.25) - yaw) * 0.05;
-  pitch += ((pointer ? (0.5 - pointer.y) * 0.6 : 0) - pitch) * 0.05;
-  move(t);
-  paint();
   requestAnimationFrame(frame);
+  if (before === null) before = t;
+  owed += Math.min(100, t - before);
+  before = t;
+  if (!onScreen) { owed = 0; return; }
+  let steps = Math.floor(owed / STEP + 0.5);
+  if (steps < 1) return;
+  owed -= steps * STEP;
+  while (steps--) {
+    clock += STEP;
+    yaw += ((pointer ? (pointer.x - 0.5) * 0.9 : Math.sin(clock / 2500) * 0.25) - yaw) * 0.05;
+    pitch += ((pointer ? (0.5 - pointer.y) * 0.6 : 0) - pitch) * 0.05;
+    move(clock);
+  }
+  paint();
 }
+if ("IntersectionObserver" in window) new IntersectionObserver((e) => { onScreen = e[0].isIntersecting; }).observe(canvas);
 
 function show(source) {
   currentSource = source;
@@ -322,12 +372,14 @@ $("save").onclick = () => {
   const keep = trails;
   trails = false;
   settle();
+  canvas.width = canvas.height = SIZE; // save at full size
   paint();
   trails = keep;
   const link = document.createElement("a");
   link.download = custom ? "name-art.png" : "amaan-name-art.png";
   link.href = canvas.toDataURL();
   link.click();
+  resize();
 };
 
 // Type any name, in any script. Separate several with commas.
@@ -355,6 +407,8 @@ try {
   if (saved) { const text = decodeURIComponent(saved[1]); $("name").value = text; setNames(text, true); }
 } catch (e) {}
 
+resize();
+if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas);
 setMode("float");
 setShape("A");
 if (!calm) requestAnimationFrame(frame);
