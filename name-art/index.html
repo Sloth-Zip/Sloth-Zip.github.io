@@ -107,7 +107,8 @@ button:focus-visible, label:focus-within, a:focus-visible { outline: 2px solid v
       <button id="reset" type="button" hidden>Back to Amaan</button>
     </form>
     <div class="seg" id="shapes" role="group" aria-label="Shape">
-      <button type="button" data-shape="A">Letter A</button>
+      <button type="button" data-shape="Rose">Rose</button>
+      <button type="button" data-shape="Butterfly">Butterfly</button>
       <button type="button" data-shape="Heart">Heart</button>
       <button type="button" data-shape="Ring">Ring</button>
     </div>
@@ -145,13 +146,14 @@ function build(source) {
   const data = source.getContext("2d").getImageData(0, 0, SIZE, SIZE).data;
   dots = [];
   let next = 0;
-  for (let y = CELL / 2; y < SIZE; y += CELL) {
-    for (let x = CELL / 2; x < SIZE; x += CELL) {
+  const cell = source.cell || CELL;
+  for (let y = cell / 2; y < SIZE; y += cell) {
+    for (let x = cell / 2; x < SIZE; x += cell) {
       const i = (Math.floor(y) * SIZE + Math.floor(x)) * 4;
       const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
       const light = (0.3 * r + 0.6 * g + 0.1 * b) / 255;
       if (a < 128 || light < 0.08) continue;
-      dots.push({ text: LETTERS[next++ % LETTERS.length], colour: `rgb(${Math.round(r / 17) * 17},${Math.round(g / 17) * 17},${Math.round(b / 17) * 17})`,
+      dots.push({ q: Math.max(0.82, cell / CELL), text: LETTERS[next++ % LETTERS.length], colour: `rgb(${Math.round(r / 17) * 17},${Math.round(g / 17) * 17},${Math.round(b / 17) * 17})`,
         hx: x - SIZE / 2, hy: y - SIZE / 2, hz: (light - 0.5) * 220,
         x: (Math.random() - 0.5) * SIZE, y: (Math.random() - 0.5) * SIZE, z: (Math.random() - 0.5) * SIZE,
         vx: 0, vy: 0, vz: 0, sx: 0, sy: 0, ss: 1, sz: 0 });
@@ -202,9 +204,84 @@ function gradient(g) {
 }
 
 const SHAPES = {
-  A(g) {
-    g.fillStyle = gradient(g);
-    g.fill(new Path2D("M505 190H695L1000 1000H800L735 830H465L400 1000H200Z M600 420L522 665H678Z"), "evenodd");
+  Rose(g) {
+    g.lineCap = g.lineJoin = "round";
+    // Stem and leaves first, then the flower on top of them.
+    g.strokeStyle = "#35b463";
+    g.lineWidth = 34;
+    g.beginPath();
+    g.moveTo(600, 700);
+    g.bezierCurveTo(630, 850, 555, 960, 590, 1180);
+    g.stroke();
+    leaf(g, 600, 930, -2.6, 320);
+    leaf(g, 582, 1035, -0.55, 300);
+
+    // Petals from back to front. Each has its own shade and a pale edge, so the folds are easy to see.
+    const part = (path, from, to, top, bottom) => {
+      const shade = g.createLinearGradient(0, top, 0, bottom);
+      shade.addColorStop(0, from);
+      shade.addColorStop(1, to);
+      const p = new Path2D(path);
+      g.strokeStyle = "#000";
+      g.lineWidth = 46;
+      g.stroke(p);
+      g.fillStyle = shade;
+      g.fill(p);
+      g.strokeStyle = "#ffc4d4";
+      g.lineWidth = 19;
+      g.stroke(p);
+    };
+    part("M330 300C360 120 480 60 560 130C620 50 790 70 830 190C900 210 920 300 870 420L360 450Z", "#ff3d74", "#c4124a", 60, 430);
+    part("M360 270C230 250 180 370 230 480C270 600 380 650 500 660L470 380Z", "#ff5f8f", "#e01a58", 260, 660);
+    part("M840 270C970 250 1025 370 970 490C925 600 820 655 700 665L730 380Z", "#f52a66", "#b80f45", 260, 660);
+
+    // The curled heart of the rose.
+    g.fillStyle = "#c21450";
+    g.beginPath();
+    g.ellipse(600, 320, 215, 150, 0, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = "#ffe3ea";
+    g.lineWidth = 30;
+    g.beginPath();
+    for (let t = 0; t <= 1; t += 0.008) {
+      const angle = t * Math.PI * 4.6 + 0.6, r = 14 + t * 190;
+      g.lineTo(600 + Math.cos(angle) * r, 318 + Math.sin(angle) * r * 0.68);
+    }
+    g.stroke();
+
+    part("M285 400C340 390 420 470 520 505C610 540 660 620 640 720C480 735 340 680 300 560C285 510 275 450 285 400Z", "#ff8fb0", "#f02463", 390, 730);
+    part("M915 400C850 400 790 470 690 500C560 540 500 620 540 715C700 740 850 690 900 570C920 520 930 450 915 400Z", "#ff4a7e", "#d6154f", 390, 730);
+    part("M430 610C500 560 700 560 780 615C750 710 680 750 600 748C520 750 455 700 430 610Z", "#ffa6c1", "#ff3a72", 570, 750);
+
+    // Small green leaves hugging the base of the bloom.
+    g.fillStyle = "#5fd887";
+    g.fill(new Path2D("M600 735C540 745 455 735 395 800C490 800 545 790 590 765C580 800 590 830 600 850C612 830 622 800 612 765C655 790 710 800 805 800C745 735 660 745 600 735Z"));
+  },
+  Butterfly(g) {
+    for (const side of [1, -1]) {
+      g.save();
+      g.translate(600, 600);
+      g.scale(side, 1);
+      const wing = g.createRadialGradient(40, 0, 20, 100, 0, 520);
+      wing.addColorStop(0, "#ffe29a");
+      wing.addColorStop(0.35, "#ff6482");
+      wing.addColorStop(0.7, "#bf5af2");
+      wing.addColorStop(1, "#64d2ff");
+      g.fillStyle = wing;
+      g.fill(new Path2D("M18 -40C110 -330 330 -480 470 -400C580 -320 500 -90 330 -20C220 25 90 10 18 -10Z"));
+      g.fill(new Path2D("M18 30C150 20 380 60 400 220C420 360 270 450 170 390C80 330 35 190 18 70Z"));
+      g.strokeStyle = "#e8f6ff";
+      g.lineWidth = 16;
+      g.beginPath();
+      g.moveTo(8, -110);
+      g.quadraticCurveTo(30, -300, 120, -380);
+      g.stroke();
+      g.restore();
+    }
+    g.fillStyle = "#f5f5f7";
+    g.beginPath();
+    g.ellipse(600, 620, 24, 210, 0, 0, Math.PI * 2);
+    g.fill();
   },
   Heart(g) {
     g.fillStyle = gradient(g);
@@ -219,9 +296,91 @@ const SHAPES = {
   },
 };
 
+// One rose petal, pointing outwards at the given angle.
+function petal(g, cx, cy, angle, len, wide, deep, mid, rim) {
+  g.save();
+  g.translate(cx, cy);
+  g.rotate(angle);
+  const w = len * 0.72 * wide;
+  g.beginPath();
+  g.moveTo(0, 0);
+  g.bezierCurveTo(len * 0.25, -w, len * 1.05, -w * 0.85, len, -len * 0.12);
+  g.quadraticCurveTo(len * 0.93, 0, len, len * 0.12);
+  g.bezierCurveTo(len * 1.05, w * 0.85, len * 0.25, w, 0, 0);
+  const fill = g.createRadialGradient(0, 0, len * 0.2, 0, 0, len * 1.05);
+  fill.addColorStop(0, deep);
+  fill.addColorStop(0.72, mid);
+  fill.addColorStop(1, rim);
+  g.fillStyle = fill;
+  g.fill();
+  g.strokeStyle = "rgba(10,0,4,0.95)"; // a dark gap keeps each petal separate
+  g.lineWidth = 30;
+  g.stroke();
+  g.strokeStyle = rim;
+  g.lineWidth = 11;
+  g.stroke();
+  g.restore();
+}
+
+function leaf(g, x, y, angle, len) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(angle);
+  const fill = g.createLinearGradient(0, 0, len, 0);
+  fill.addColorStop(0, "#1f8f52");
+  fill.addColorStop(1, "#9df0a8");
+  g.fillStyle = fill;
+  g.beginPath();
+  g.moveTo(0, 0);
+  g.quadraticCurveTo(len * 0.45, -len * 0.42, len, 0);
+  g.quadraticCurveTo(len * 0.45, len * 0.42, 0, 0);
+  g.fill();
+  g.strokeStyle = "#04200f";
+  g.lineWidth = 16;
+  g.beginPath();
+  g.moveTo(20, 0);
+  g.lineTo(len * 0.85, 0);
+  g.stroke();
+  g.restore();
+}
+
+// Rose petals that drift down behind and in front of the picture.
+const petals = Array.from({ length: 26 }, () => ({
+  x: Math.random() * SIZE, y: Math.random() * SIZE, size: 9 + Math.random() * 17,
+  speed: 0.6 + Math.random() * 1.1, sway: Math.random() * 6.28, spin: Math.random() * 6.28,
+  colour: ["#ff6482", "#ff9ab8", "#e0245e", "#ffc2d4"][Math.floor(Math.random() * 4)],
+}));
+function drift() {
+  for (const q of petals) {
+    q.sway += 0.02;
+    q.spin += 0.015;
+    q.y += q.speed;
+    q.x += Math.sin(q.sway) * 0.8;
+    if (q.y > SIZE + 30) { q.y = -30; q.x = Math.random() * SIZE; }
+  }
+}
+function paintPetals(k, from, to) {
+  for (let i = from; i < to; i++) {
+    const q = petals[i];
+    ctx.setTransform(k, 0, 0, k, q.x * k, q.y * k);
+    ctx.rotate(q.spin);
+    ctx.scale(1, 0.35 + Math.abs(Math.cos(q.sway)) * 0.65); // looks like it is turning over
+    ctx.globalAlpha = i < 16 ? 0.45 : 0.8;
+    ctx.fillStyle = q.colour;
+    ctx.beginPath();
+    ctx.moveTo(-q.size, 0);
+    ctx.quadraticCurveTo(0, -q.size, q.size, 0);
+    ctx.quadraticCurveTo(0, q.size, -q.size, 0);
+    ctx.fill();
+  }
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.globalAlpha = 1;
+}
+
 function shape(name) {
   const c = blank();
   SHAPES[name](c.getContext("2d"));
+  if (name === "Rose") c.cell = 12; // smaller letters, so the petal edges stay sharp
   return c;
 }
 
@@ -253,6 +412,7 @@ function paint() {
   ctx.globalAlpha = 1;
   ctx.fillStyle = trails ? "rgba(0,0,0,0.22)" : "#000";
   ctx.fillRect(0, 0, SIZE, SIZE);
+  if (!calm) paintPetals(k, 0, 16);
   const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
   for (const layer of layers) layer.length = 0;
   for (const d of dots) {
@@ -270,11 +430,12 @@ function paint() {
   for (const layer of layers) {
     for (const d of layer) {
       ctx.globalAlpha = Math.max(0.5, Math.min(1, 0.7 + (d.ss - 0.8) * 1.4));
-      const w = CW * d.ss, h = CH * d.ss;
+      const w = CW * d.ss * d.q, h = CH * d.ss * d.q;
       ctx.drawImage(sheet, d.u, d.v, CW * RES, CH * RES, d.sx - w / 2, d.sy - h / 2, w, h);
     }
   }
   ctx.globalAlpha = 1;
+  if (!calm) paintPetals(k, 16, petals.length);
 }
 
 // Match the canvas to its size on screen (never more than 1200 pixels wide).
@@ -307,6 +468,7 @@ function frame(t) {
     yaw += ((pointer ? (pointer.x - 0.5) * 0.9 : Math.sin(clock / 2500) * 0.25) - yaw) * 0.05;
     pitch += ((pointer ? (0.5 - pointer.y) * 0.6 : 0) - pitch) * 0.05;
     move(clock);
+    drift();
   }
   paint();
 }
@@ -410,7 +572,7 @@ try {
 resize();
 if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas);
 setMode("float");
-setShape("A");
+setShape("Rose");
 if (!calm) requestAnimationFrame(frame);
 </script>
 </body>
