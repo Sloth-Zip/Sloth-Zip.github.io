@@ -175,6 +175,11 @@ section { padding-block: 70px; scroll-margin-top: 80px; }
 
 /* Work tiles */
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; perspective: 1200px; }
+@media (min-width: 961px) {
+  .grid > .tile:last-child:nth-child(3n+1) { grid-column: 1 / -1; }
+  .grid > .tile:last-child:nth-child(3n+1) .body { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); column-gap: 32px; align-items: center; }
+  .grid > .tile:last-child:nth-child(3n+1) .thumb { grid-row: 1 / span 4; }
+}
 @media (max-width: 960px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
 .tilt { --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 0%; position: relative; transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.25s ease-out; }
@@ -541,7 +546,7 @@ html { -webkit-text-size-adjust: 100%; }
   </div>
 </div>
 <footer>
-  <div class="wrap">&copy; 2026 Amaan Naik &middot; Made with chrome and WebGL</div>
+  <div class="wrap">&copy; 2026 Amaan Naik &middot; Built by hand with HTML, CSS and WebGL</div>
 </footer>
 
 <script>
