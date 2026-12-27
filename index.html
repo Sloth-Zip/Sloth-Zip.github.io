@@ -260,6 +260,21 @@ html { -webkit-text-size-adjust: 100%; }
 .fchip:hover { background: rgba(255, 255, 255, 0.14); transform: translateY(-1px); }
 .fchip[aria-pressed="true"] { color: #0a0c20; border-color: transparent; background: linear-gradient(180deg, #fff, #e6dcff 45%, #c4a6ff 52%, #c9b2ff); }
 .fchip em { font-style: normal; opacity: 0.7; margin-left: 6px; }
+/* Project cards: clean cards (no fake title bar), tag chip on the image, button-style links */
+.tile { display: flex; flex-direction: column; border-radius: 20px; transition: border-color 0.25s, box-shadow 0.25s; }
+.tile:hover { border-color: rgba(196, 166, 255, 0.6); box-shadow: 0 0 0 1px rgba(196, 166, 255, 0.25), 0 28px 70px rgba(139, 92, 246, 0.28); }
+.tile > .bar { display: none; }
+.tile .body { position: relative; flex: 1; align-content: start; gap: 10px; padding: 14px 14px 20px; }
+.tile .thumb { border-radius: 12px; }
+.tile .tag { position: absolute; top: 26px; left: 26px; z-index: 3; margin: 0; padding: 5px 11px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-size: 0.7rem; letter-spacing: 0.14em; }
+.tile h3 { font-size: 1.2rem; padding: 8px 6px 0; }
+.tile p { padding: 0 6px; }
+.tile .repos { margin-top: auto; padding: 10px 6px 0; gap: 10px; align-items: center; }
+.tile .repo { padding: 10px 18px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-size: 0.78rem; transition: background 0.2s, transform 0.2s, border-color 0.2s; }
+.tile .repo:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--ice); color: var(--ink); transform: translateY(-1px); }
+.tile .repo:first-child { background: var(--iri); border-color: transparent; color: #12081f; }
+.tile .repo:first-child:hover { filter: brightness(1.1); background: var(--iri); color: #12081f; }
+@media (min-width: 961px) { .grid > .tile:last-child:nth-child(3n+1) .thumb { grid-row: 1 / span 3; } }
 .tile[hidden] { display: none; }
 
 .play { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(22px, 4vw, 44px); align-items: start; }
