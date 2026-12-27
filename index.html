@@ -275,6 +275,7 @@ html { -webkit-text-size-adjust: 100%; }
 .tile .repo:first-child { background: var(--iri); border-color: transparent; color: #12081f; }
 .tile .repo:first-child:hover { filter: brightness(1.1); background: var(--iri); color: #12081f; }
 @media (min-width: 961px) { .grid > .tile:last-child:nth-child(3n+1) .thumb { grid-row: 1 / span 3; } }
+@media (min-width: 961px) { .grid > .tile:last-child:nth-child(3n+2) { grid-column: span 2; } .grid > .tile:last-child:nth-child(3n+2) .thumb { aspect-ratio: 21 / 9; } }
 .tile[hidden] { display: none; }
 
 .play { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(22px, 4vw, 44px); align-items: start; }
@@ -605,6 +606,7 @@ html { -webkit-text-size-adjust: 100%; }
 .tile .repo:first-child { background: var(--iri); border-color: transparent; color: #12081f; }
 .tile .repo:first-child:hover { filter: brightness(1.1); background: var(--iri); color: #12081f; }
 @media (min-width: 961px) { .grid > .tile:last-child:nth-child(3n+1) .thumb { grid-row: 1 / span 3; } }
+@media (min-width: 961px) { .grid > .tile:last-child:nth-child(3n+2) { grid-column: span 2; } .grid > .tile:last-child:nth-child(3n+2) .thumb { aspect-ratio: 21 / 9; } }
 .tile[hidden] { display: none; }
 
 .play { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(22px, 4vw, 44px); align-items: start; }
@@ -751,7 +753,7 @@ html[data-theme="dark"] .tbtn .moon { display: none; }
   <section class="stats" aria-label="At a glance">
     <div class="wrap">
       <ul class="statrow">
-        <li><b data-count="10">10</b><span>Projects built</span></li>
+        <li><b data-count="11">11</b><span>Projects built</span></li>
         <li><b data-count="6">6</b><span>Languages</span></li>
         <li><b data-count="4">4</b><span>Cafe branches signed</span></li>
         <li><b data-count="5">5</b><span>Hobbies</span></li>
@@ -788,8 +790,8 @@ html[data-theme="dark"] .tbtn .moon { display: none; }
     <div class="wrap">
       <div class="head"><small>Portfolio</small><h2>Projects</h2></div>
       <div class="filters" role="group" aria-label="Filter projects">
-        <button class="fchip" type="button" data-f="all" aria-pressed="true">All<em>10</em></button>
-        <button class="fchip" type="button" data-f="js" aria-pressed="false">JavaScript<em>6</em></button>
+        <button class="fchip" type="button" data-f="all" aria-pressed="true">All<em>11</em></button>
+        <button class="fchip" type="button" data-f="js" aria-pressed="false">JavaScript<em>7</em></button>
         <button class="fchip" type="button" data-f="py" aria-pressed="false">Python<em>2</em></button>
         <button class="fchip" type="button" data-f="cs" aria-pressed="false">C++ &amp; SQL<em>2</em></button>
       </div>
@@ -806,6 +808,10 @@ html[data-theme="dark"] .tbtn .moon { display: none; }
         <article class="win tilt tile">
           <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>quantum_lab.html</span></div>
           <div class="body"><div class="thumb t1" aria-hidden="true"><img src="previews/quantum-lab.jpg" alt="" width="1200" height="750" loading="lazy"></div><div class="tag">Quantum</div><h3>Quantum Circuit Lab</h3><p>Build quantum circuits and watch the qubits, Bloch spheres and measurements update live.</p><div class="repos"><a class="repo" href="https://sloth-zip.github.io/quantum-circuit-lab/" target="_blank" rel="noopener">Live demo<span class="sr"> (Quantum Circuit Lab, opens in a new tab)</span> &rarr;</a><a class="repo" href="https://github.com/Sloth-Zip/quantum-circuit-lab" target="_blank" rel="noopener">Code<span class="sr"> (Quantum Circuit Lab on GitHub, opens in a new tab)</span> &rarr;</a></div></div>
+        </article>
+        <article class="win tilt tile">
+          <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>location_tracer.html</span></div>
+          <div class="body"><div class="thumb t2" aria-hidden="true"><img src="previews/live-location-tracer.jpg" alt="" width="1200" height="750" loading="lazy"></div><div class="tag">Maps</div><h3>Live Location Tracer</h3><p>Record your own route and see the trail, distance and speed live. Saves trips and exports GPX.</p><div class="repos"><a class="repo" href="https://github.com/Sloth-Zip/live-location-tracer" target="_blank" rel="noopener">Code<span class="sr"> (Live Location Tracer on GitHub, opens in a new tab)</span> &rarr;</a></div></div>
         </article>
         <article class="win tilt tile">
           <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>logic_gates.html</span></div>
@@ -1014,7 +1020,7 @@ html[data-theme="dark"] .tbtn .moon { display: none; }
   })();
 
   /* Project filter */
-  var CAT = { "Name Art": "js", "Air Draw": "js", "Quantum Circuit Lab": "js", "Logic Gate Simulator": "js", "CPU Scheduler Visualizer": "js", "HR Flashcards": "js", "Snake Game": "py", "Free Games Alert": "py", "Student Record System": "cs", "Store Database": "cs" };
+  var CAT = { "Name Art": "js", "Air Draw": "js", "Quantum Circuit Lab": "js", "Live Location Tracer": "js", "Logic Gate Simulator": "js", "CPU Scheduler Visualizer": "js", "HR Flashcards": "js", "Snake Game": "py", "Free Games Alert": "py", "Student Record System": "cs", "Store Database": "cs" };
   var tiles = Array.prototype.slice.call(document.querySelectorAll(".tile"));
   tiles.forEach(function (t) { var h = t.querySelector("h3"); t.dataset.cat = (h && CAT[h.textContent.trim()]) || "js"; });
   var chips = document.querySelectorAll(".fchip"), fs = document.getElementById("fstatus");
