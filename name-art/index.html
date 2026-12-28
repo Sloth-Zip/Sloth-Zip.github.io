@@ -96,7 +96,7 @@ button:focus-visible, label:focus-within, a:focus-visible { outline: 2px solid v
 
   <figure>
     <canvas id="art" width="1200" height="1200" role="img" aria-label="A picture drawn with letters from the name Amaan in many scripts"></canvas>
-    <figcaption id="status" role="status">Move your pointer to tilt it. Tap to scatter the letters.</figcaption>
+    <figcaption id="status" role="status">Drag to turn it in 3D. Tap to scatter the letters.</figcaption>
   </figure>
 
   <section class="controls" aria-label="Controls">
@@ -137,15 +137,28 @@ const $ = (id) => document.getElementById(id);
 const canvas = $("art");
 const ctx = canvas.getContext("2d");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const HINT = "Move your pointer to tilt it. Tap to scatter the letters.";
+const HINT = "Drag to turn it in 3D. Tap to scatter the letters.";
 let dots = [], mode = "float", trails = false;
 let pointer = null, yaw = 0, pitch = 0;
 
 // Turn any picture into letters: one per grid square, bright squares come forward.
 function build(source) {
-  const data = source.getContext("2d").getImageData(0, 0, SIZE, SIZE).data;
   dots = [];
+  solid = !!source.model;
   let next = 0;
+  if (solid) {
+    for (const p of source.model()) {
+      dots.push({ text: LETTERS[next++ % LETTERS.length], colour: `rgb(${p.c.map((v) => Math.min(255, Math.round(v / 34) * 34)).join(",")})`,
+        q: 1, solid: true, wing: p.wing, hx: p.x, hy: p.y, hz: p.z,
+        x: (Math.random() - 0.5) * SIZE, y: (Math.random() - 0.5) * SIZE, z: (Math.random() - 0.5) * SIZE,
+        vx: 0, vy: 0, vz: 0, sx: 0, sy: 0, ss: 1 });
+    }
+    tilt = source.name === "Rose" ? -0.78 : -0.15;
+    turn = 0;
+    stamp();
+    return;
+  }
+  const data = source.getContext("2d").getImageData(0, 0, SIZE, SIZE).data;
   const cell = source.cell || CELL;
   for (let y = cell / 2; y < SIZE; y += cell) {
     for (let x = cell / 2; x < SIZE; x += cell) {
@@ -169,8 +182,8 @@ const CW = 32, CH = 24, RES = 1.25, COLS = 64;
 function stamp() {
   const cells = new Map();
   for (const d of dots) {
-    const key = d.text + d.colour;
-    if (!cells.has(key)) cells.set(key, { n: cells.size, text: d.text, colour: d.colour });
+    const key = d.text + d.colour + (d.solid ? 1 : 0);
+    if (!cells.has(key)) cells.set(key, { n: cells.size, text: d.text, colour: d.colour, solid: d.solid });
     d.cell = cells.get(key).n;
   }
   sheet.width = COLS * CW * RES;
@@ -180,6 +193,13 @@ function stamp() {
   sheetCtx.textAlign = "center";
   sheetCtx.textBaseline = "middle";
   for (const c of cells.values()) {
+    if (c.solid) {
+      const [r, g, b] = c.colour.match(/\d+/g).map(Number);
+      sheetCtx.fillStyle = `rgb(${Math.round(r * 0.45)},${Math.round(g * (r > g ? 0.2 : 0.42))},${Math.round(b * (r > g && r > b ? 0.3 : 0.42))})`;
+      sheetCtx.beginPath();
+      sheetCtx.arc((c.n % COLS) * CW + CW / 2, Math.floor(c.n / COLS) * CH + CH / 2, 11.5, 0, Math.PI * 2);
+      sheetCtx.fill();
+    }
     sheetCtx.fillStyle = c.colour;
     sheetCtx.fillText(c.text, (c.n % COLS) * CW + CW / 2, Math.floor(c.n / COLS) * CH + CH / 2, CW);
   }
@@ -204,59 +224,6 @@ function gradient(g) {
 }
 
 const SHAPES = {
-  Rose(g) {
-    g.lineCap = g.lineJoin = "round";
-    // Stem and leaves first, then the flower on top of them.
-    g.strokeStyle = "#35b463";
-    g.lineWidth = 34;
-    g.beginPath();
-    g.moveTo(600, 700);
-    g.bezierCurveTo(630, 850, 555, 960, 590, 1180);
-    g.stroke();
-    leaf(g, 600, 930, -2.6, 320);
-    leaf(g, 582, 1035, -0.55, 300);
-
-    // Petals from back to front. Each has its own shade and a pale edge, so the folds are easy to see.
-    const part = (path, from, to, top, bottom) => {
-      const shade = g.createLinearGradient(0, top, 0, bottom);
-      shade.addColorStop(0, from);
-      shade.addColorStop(1, to);
-      const p = new Path2D(path);
-      g.strokeStyle = "#000";
-      g.lineWidth = 46;
-      g.stroke(p);
-      g.fillStyle = shade;
-      g.fill(p);
-      g.strokeStyle = "#ffc4d4";
-      g.lineWidth = 19;
-      g.stroke(p);
-    };
-    part("M330 300C360 120 480 60 560 130C620 50 790 70 830 190C900 210 920 300 870 420L360 450Z", "#ff3d74", "#c4124a", 60, 430);
-    part("M360 270C230 250 180 370 230 480C270 600 380 650 500 660L470 380Z", "#ff5f8f", "#e01a58", 260, 660);
-    part("M840 270C970 250 1025 370 970 490C925 600 820 655 700 665L730 380Z", "#f52a66", "#b80f45", 260, 660);
-
-    // The curled heart of the rose.
-    g.fillStyle = "#c21450";
-    g.beginPath();
-    g.ellipse(600, 320, 215, 150, 0, 0, Math.PI * 2);
-    g.fill();
-    g.strokeStyle = "#ffe3ea";
-    g.lineWidth = 30;
-    g.beginPath();
-    for (let t = 0; t <= 1; t += 0.008) {
-      const angle = t * Math.PI * 4.6 + 0.6, r = 14 + t * 190;
-      g.lineTo(600 + Math.cos(angle) * r, 318 + Math.sin(angle) * r * 0.68);
-    }
-    g.stroke();
-
-    part("M285 400C340 390 420 470 520 505C610 540 660 620 640 720C480 735 340 680 300 560C285 510 275 450 285 400Z", "#ff8fb0", "#f02463", 390, 730);
-    part("M915 400C850 400 790 470 690 500C560 540 500 620 540 715C700 740 850 690 900 570C920 520 930 450 915 400Z", "#ff4a7e", "#d6154f", 390, 730);
-    part("M430 610C500 560 700 560 780 615C750 710 680 750 600 748C520 750 455 700 430 610Z", "#ffa6c1", "#ff3a72", 570, 750);
-
-    // Small green leaves hugging the base of the bloom.
-    g.fillStyle = "#5fd887";
-    g.fill(new Path2D("M600 735C540 745 455 735 395 800C490 800 545 790 590 765C580 800 590 830 600 850C612 830 622 800 612 765C655 790 710 800 805 800C745 735 660 745 600 735Z"));
-  },
   Butterfly(g) {
     for (const side of [1, -1]) {
       g.save();
@@ -283,66 +250,123 @@ const SHAPES = {
     g.ellipse(600, 620, 24, 210, 0, 0, Math.PI * 2);
     g.fill();
   },
-  Heart(g) {
-    g.fillStyle = gradient(g);
-    g.fill(new Path2D("M600 1030C250 790 130 570 130 400C130 250 250 150 380 150C480 150 560 205 600 290C640 205 720 150 820 150C950 150 1070 250 1070 400C1070 570 950 790 600 1030Z"));
-  },
-  Ring(g) {
-    g.strokeStyle = gradient(g);
-    g.lineWidth = 190;
-    g.beginPath();
-    g.arc(600, 600, 380, 0, Math.PI * 2);
-    g.stroke();
-  },
 };
 
-// One rose petal, pointing outwards at the given angle.
-function petal(g, cx, cy, angle, len, wide, deep, mid, rim) {
-  g.save();
-  g.translate(cx, cy);
-  g.rotate(angle);
-  const w = len * 0.72 * wide;
-  g.beginPath();
-  g.moveTo(0, 0);
-  g.bezierCurveTo(len * 0.25, -w, len * 1.05, -w * 0.85, len, -len * 0.12);
-  g.quadraticCurveTo(len * 0.93, 0, len, len * 0.12);
-  g.bezierCurveTo(len * 1.05, w * 0.85, len * 0.25, w, 0, 0);
-  const fill = g.createRadialGradient(0, 0, len * 0.2, 0, 0, len * 1.05);
-  fill.addColorStop(0, deep);
-  fill.addColorStop(0.72, mid);
-  fill.addColorStop(1, rim);
-  g.fillStyle = fill;
-  g.fill();
-  g.strokeStyle = "rgba(10,0,4,0.95)"; // a dark gap keeps each petal separate
-  g.lineWidth = 30;
-  g.stroke();
-  g.strokeStyle = rim;
-  g.lineWidth = 11;
-  g.stroke();
-  g.restore();
+// ---------- 3D models: each one is a cloud of points with a place in space and a colour. ----------
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const TAU = Math.PI * 2;
+let seed = 1;
+const noise = () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5);
+
+function roseModel() {
+  seed = 7;
+  const out = [], add = (x, y, z, c) => out.push({ x, y, z, c });
+  const BASE = -20;
+  // Three tiers, each lower and wider than the one inside it, so every petal edge stands clear.
+  // [how many, turn offset, reach, height, half-width, fold back, colour at base, at tip, edge]
+  const TIERS = [
+    [3, 0.4, 62, 300, 1.35, 0, [140, 0, 45], [255, 45, 105], [255, 160, 185]],
+    [5, 0.0, 150, 238, 0.66, 0.2, [125, 0, 40], [255, 55, 115], [255, 180, 200]],
+    [6, 0.55, 275, 170, 0.56, 0.7, [135, 0, 45], [242, 30, 92], [255, 150, 180]],
+  ];
+  for (const [count, offset, reach, high, half, fold, deep, bright, edge] of TIERS) {
+    for (let i = 0; i < count; i++) {
+      const start = offset + (i / count) * TAU;
+      const rows = Math.max(9, Math.round((reach + high) / 24));
+      for (let a = 1; a <= rows; a++) {
+        const u = a / rows;
+        const width = half * Math.pow(Math.sin((Math.PI / 2) * Math.min(1, u * 1.4)), 0.6);
+        const r = 10 + reach * Math.sin((u * Math.PI) / 2);
+        const cols = Math.max(2, Math.round((2 * width * r) / (a === rows ? 14 : 20)));
+        for (let n = 0; n <= cols; n++) {
+          const v = (n / cols) * 2 - 1;
+          const tip = Math.pow(v, 4) * u * u; // rounds the top of the petal
+          const lip = Math.pow(Math.max(0, u - 0.7) / 0.3, 2) * fold * (1 - v * v);
+          const h = high * Math.pow(1 - Math.cos((u * Math.PI) / 2), 0.75) - high * 0.3 * tip - 55 * lip;
+          const angle = start + v * width + (count === 3 ? u * 1.5 : 0);
+          const round = r - 24 * tip + 48 * lip;
+          const lit = 0.78 + 0.32 * Math.cos(angle - 2.2); // one side catches the light
+          const c = a === rows ? edge : mix(deep, bright, Math.pow(u, 1.6)).map((x) => x * lit);
+          add(Math.cos(angle) * round, BASE - h, Math.sin(angle) * round, c);
+        }
+      }
+    }
+  }
+  // Five pointed sepals under the flower.
+  for (let i = 0; i < 5; i++) {
+    const angle = (i / 5) * TAU + 0.3;
+    for (let u = 0; u <= 1; u += 0.09) {
+      for (let v = -1; v <= 1; v += 0.5) {
+        const r = 20 + u * 190, w = (1 - u) * 34;
+        add(Math.cos(angle) * r - Math.sin(angle) * v * w, BASE + 8 + u * u * 95, Math.sin(angle) * r + Math.cos(angle) * v * w, mix([30, 130, 70], [120, 230, 150], u));
+      }
+    }
+  }
+  // The stem is a thin curved tube.
+  const stemX = (t) => Math.sin(t * 2.6) * 34;
+  for (let t = 0; t <= 1; t += 0.028) {
+    for (let j = 0; j < 6; j++) {
+      const a = (j / 6) * TAU;
+      add(stemX(t) + Math.cos(a) * 15, BASE + 15 + t * 470, Math.sin(a) * 15, mix([60, 190, 100], [25, 110, 60], t));
+    }
+  }
+  // Two leaves, folded a little along the middle.
+  for (const [t, side, turn] of [[0.45, 1, 0.5], [0.68, -1, -0.4]]) {
+    for (let u = 0.04; u <= 1; u += 0.065) {
+      const w = Math.sin(Math.PI * u) * 75, cols = Math.max(1, Math.round(w / 16));
+      for (let b = -cols; b <= cols; b++) {
+        const v = b / cols, r = u * 250, across = v * w;
+        const c = b === 0 ? [190, 255, 190] : mix([35, 150, 75], [130, 235, 140], u);
+        add(stemX(t) + side * (Math.cos(turn) * r - Math.sin(turn) * across), BASE + 15 + t * 470 - u * 80 - Math.abs(v) * 20, side * (Math.sin(turn) * r + Math.cos(turn) * across), c);
+      }
+    }
+  }
+  return out;
 }
 
-function leaf(g, x, y, angle, len) {
-  g.save();
-  g.translate(x, y);
-  g.rotate(angle);
-  const fill = g.createLinearGradient(0, 0, len, 0);
-  fill.addColorStop(0, "#1f8f52");
-  fill.addColorStop(1, "#9df0a8");
-  g.fillStyle = fill;
-  g.beginPath();
-  g.moveTo(0, 0);
-  g.quadraticCurveTo(len * 0.45, -len * 0.42, len, 0);
-  g.quadraticCurveTo(len * 0.45, len * 0.42, 0, 0);
-  g.fill();
-  g.strokeStyle = "#04200f";
-  g.lineWidth = 16;
-  g.beginPath();
-  g.moveTo(20, 0);
-  g.lineTo(len * 0.85, 0);
-  g.stroke();
-  g.restore();
+function heartModel() {
+  const out = [], N = 1800;
+  const f = (x, y, z) => Math.pow(x * x + 2.25 * y * y + z * z - 1, 3) - x * x * z * z * z - 0.1125 * y * y * z * z * z;
+  for (let i = 0; i < N; i++) {
+    const up = 1 - (2 * (i + 0.5)) / N, ring = Math.sqrt(1 - up * up), a = i * 2.39996;
+    const dx = Math.cos(a) * ring, dy = Math.sin(a) * ring, dz = up;
+    let lo = 0, hi = 2;
+    for (let n = 0; n < 22; n++) { const m = (lo + hi) / 2; if (f(dx * m, dy * m, dz * m) < 0) lo = m; else hi = m; }
+    out.push({ x: dx * lo * 370, y: -dz * lo * 370 + 30, z: dy * lo * 370, c: mix([200, 15, 75], [255, 130, 165], (dz * lo + 1.1) / 2.3) });
+  }
+  return out;
 }
+
+function ringModel() {
+  const out = [];
+  for (let i = 0; i < 110; i++) {
+    const a = (i / 110) * TAU;
+    for (let j = 0; j < 17; j++) {
+      const b = (j / 17) * TAU + i * 0.11, r = 340 + Math.cos(b) * 85;
+      const c = mix(mix([100, 210, 255], [191, 90, 242], (Math.sin(a) + 1) / 2), [255, 100, 130], (Math.cos(a) + 1) / 3);
+      out.push({ x: Math.cos(a) * r, y: Math.sin(a) * r, z: Math.sin(b) * 85, c });
+    }
+  }
+  return out;
+}
+
+function butterflyModel() {
+  const c = blank();
+  SHAPES.Butterfly(c.getContext("2d"));
+  const data = c.getContext("2d").getImageData(0, 0, SIZE, SIZE).data, out = [];
+  for (let y = 9; y < SIZE; y += 18) {
+    for (let x = 9; x < SIZE; x += 18) {
+      const i = (y * SIZE + x) * 4;
+      if (data[i + 3] < 128) continue;
+      const wing = Math.abs(x - SIZE / 2) > 28;
+      out.push({ x: x - SIZE / 2, y: y - SIZE / 2, z: wing ? 0 : 14, c: [data[i], data[i + 1], data[i + 2]], wing });
+    }
+  }
+  return out;
+}
+
+const MODELS = { Rose: roseModel, Heart: heartModel, Ring: ringModel, Butterfly: butterflyModel };
+let solid = false, turn = 0, tilt = -0.5;
 
 // Rose petals that drift down behind and in front of the picture.
 const petals = Array.from({ length: 26 }, () => ({
@@ -377,18 +401,22 @@ function paintPetals(k, from, to) {
   ctx.globalAlpha = 1;
 }
 
-function shape(name) {
-  const c = blank();
-  SHAPES[name](c.getContext("2d"));
-  if (name === "Rose") c.cell = 12; // smaller letters, so the petal edges stay sharp
-  return c;
-}
+const shape = (name) => ({ model: MODELS[name], name });
 
 function move(t) {
   for (const d of dots) {
     let tx = d.hx, ty = d.hy, tz = d.hz;
-    if (mode === "float") tz += Math.sin(t / 600 + d.hx / 90) * 30;
-    if (mode === "swirl") {
+    if (d.wing) { // butterfly wings flap
+      const flap = 0.5 + Math.sin(t / 260) * 0.55;
+      tx = d.hx * Math.cos(flap);
+      tz = Math.abs(d.hx) * Math.sin(flap);
+    }
+    if (mode === "float") { if (d.solid) ty += Math.sin(t / 900) * 14; else tz += Math.sin(t / 600 + d.hx / 90) * 30; }
+    if (mode === "swirl" && d.solid) {
+      const angle = Math.sin(t / 1300) * (d.hy / 450) * 1.6;
+      tx = d.hx * Math.cos(angle) - d.hz * Math.sin(angle);
+      tz = d.hx * Math.sin(angle) + d.hz * Math.cos(angle);
+    } else if (mode === "swirl") {
       const angle = Math.sin(t / 1500) * (1 - Math.min(1, Math.hypot(d.hx, d.hy) / 600)) * 3;
       tx = d.hx * Math.cos(angle) - d.hy * Math.sin(angle);
       ty = d.hx * Math.sin(angle) + d.hy * Math.cos(angle);
@@ -429,7 +457,7 @@ function paint() {
   // Far letters first, so near letters sit on top of them.
   for (const layer of layers) {
     for (const d of layer) {
-      ctx.globalAlpha = Math.max(0.5, Math.min(1, 0.7 + (d.ss - 0.8) * 1.4));
+      ctx.globalAlpha = d.solid ? Math.max(0.6, Math.min(1, 0.55 + d.ss * 0.45 + (d.ss - 1) * 1.5)) : Math.max(0.5, Math.min(1, 0.7 + (d.ss - 0.8) * 1.4));
       const w = CW * d.ss * d.q, h = CH * d.ss * d.q;
       ctx.drawImage(sheet, d.u, d.v, CW * RES, CH * RES, d.sx - w / 2, d.sy - h / 2, w, h);
     }
@@ -448,7 +476,8 @@ function resize() {
 
 function settle() {
   for (const d of dots) Object.assign(d, { x: d.hx, y: d.hy, z: d.hz, vx: 0, vy: 0, vz: 0 });
-  yaw = pitch = 0;
+  yaw = solid ? turn : 0;
+  pitch = solid ? tilt : 0;
 }
 
 // The motion runs at 60 steps a second on every screen, so 120 Hz phones don't play it twice as fast.
@@ -465,8 +494,17 @@ function frame(t) {
   owed -= steps * STEP;
   while (steps--) {
     clock += STEP;
-    yaw += ((pointer ? (pointer.x - 0.5) * 0.9 : Math.sin(clock / 2500) * 0.25) - yaw) * 0.05;
-    pitch += ((pointer ? (0.5 - pointer.y) * 0.6 : 0) - pitch) * 0.05;
+    if (solid) { // a 3D object keeps turning, and you can drag it round
+      if (!drag) {
+        if (currentSource && currentSource.name === "Rose") turn += 0.007;
+        else turn += (Math.sin(clock / 1700) * 0.6 - turn) * 0.02;
+      }
+      yaw += (turn - yaw) * 0.12;
+      pitch += (tilt - pitch) * 0.12;
+    } else {
+      yaw += ((pointer ? (pointer.x - 0.5) * 0.9 : Math.sin(clock / 2500) * 0.25) - yaw) * 0.05;
+      pitch += ((pointer ? (0.5 - pointer.y) * 0.6 : 0) - pitch) * 0.05;
+    }
     move(clock);
     drift();
   }
@@ -501,17 +539,34 @@ const at = (e) => {
   const r = canvas.getBoundingClientRect();
   return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
 };
-canvas.onpointermove = (e) => { pointer = at(e); };
-canvas.onpointerleave = canvas.onpointercancel = () => { pointer = null; };
-canvas.onpointerdown = (e) => {
-  pointer = at(e);
-  if (calm) return;
+let drag = null;
+function scatter() {
   for (const d of dots) {
     d.vx += (Math.random() - 0.5) * 60;
     d.vy += (Math.random() - 0.5) * 60;
     d.vz += (Math.random() - 0.5) * 60;
   }
+}
+canvas.onpointerdown = (e) => {
+  pointer = at(e);
+  drag = { x: e.clientX, y: e.clientY, moved: 0 };
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
 };
+canvas.onpointermove = (e) => {
+  pointer = at(e);
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  drag.moved += Math.abs(dx) + Math.abs(dy);
+  drag.x = e.clientX;
+  drag.y = e.clientY;
+  if (solid) {
+    turn += dx * 0.012;
+    tilt = Math.max(-1.45, Math.min(0.6, tilt - dy * 0.008));
+    if (calm) { settle(); paint(); }
+  }
+};
+canvas.onpointerup = () => { if (drag && drag.moved < 8 && !calm) scatter(); drag = null; };
+canvas.onpointerleave = canvas.onpointercancel = () => { pointer = null; drag = null; };
 
 function choose(selector, attr, apply) {
   const buttons = document.querySelectorAll(selector);
