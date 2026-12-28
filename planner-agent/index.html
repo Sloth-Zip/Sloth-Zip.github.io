@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planner Agent | Amaan Naik</title>
+<meta name="description" content="A personal planner you talk to. It turns goals into tasks and a timetable.">
+<style>
+:root { color-scheme: light; --bg: #f5f2fc; --card: #ffffff; --line: #e4ddf5; --ink: #1b1530; --soft: #6a6285; --accent: #7c4dff; --tint: #efe9ff; --bad: #b3261e; }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #0e0a18; --card: #191328; --line: #2d2546; --ink: #f2eefc; --soft: #a79fc2; --accent: #a78bfa; --tint: #271e45; --bad: #ff8a80; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 940px; margin: 0 auto; padding: 16px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+a { color: var(--accent); }
+h1 { font-size: clamp(1.8rem, 6vw, 2.6rem); margin: 24px 0 4px; letter-spacing: -0.02em; }
+h2 { font-size: 1rem; margin: 0 0 10px; }
+p.lead { margin: 0 0 20px; color: var(--soft); }
+.grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: start; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+section, details { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; min-width: 0; }
+details { margin-top: 16px; }
+summary { cursor: pointer; font-weight: 600; }
+#chat { height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.msg { padding: 9px 13px; border-radius: 14px; max-width: 90%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.you { align-self: flex-end; background: var(--accent); color: #fff; }
+:root[data-theme="dark"] .you { color: #14101f; }
+.bot { background: var(--tint); }
+.step { color: var(--soft); font-size: 0.8rem; }
+.bad { color: var(--bad); }
+form { display: flex; gap: 8px; margin-top: 12px; }
+input { flex: 1; min-width: 0; padding: 11px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; }
+button { font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 10px 16px; background: var(--accent); color: #fff; cursor: pointer; }
+:root[data-theme="dark"] button { color: #14101f; }
+button.plain, :root[data-theme="dark"] button.plain { background: var(--tint); color: var(--ink); }
+button:disabled { opacity: 0.55; cursor: wait; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chips button { font-size: 0.82rem; font-weight: 500; padding: 6px 12px; }
+ul { list-style: none; margin: 0; padding: 0; }
+.day { font-size: 0.8rem; color: var(--soft); margin: 12px 0 4px; }
+li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+li input { flex: none; width: 20px; height: 20px; accent-color: var(--accent); }
+li .what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+li small { display: block; color: var(--soft); }
+li.done .what { text-decoration: line-through; opacity: 0.6; }
+li button { padding: 4px 10px; }
+.empty { color: var(--soft); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+label.tick { display: flex; gap: 8px; align-items: center; font-size: 0.9rem; }
+.note { color: var(--soft); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a href="../">&lsaquo; Portfolio</a><button type="button" class="plain" id="theme">Dark</button></header>
+  <h1>Planner Agent</h1>
+  <p class="lead">Tell it your goal. It makes the tasks, spreads them over days and builds your timetable.</p>
+  <div class="grid">
+    <section aria-label="Chat">
+      <h2>Ask your planner <span class="note" id="mode"></span></h2>
+      <div id="chat" role="log" aria-live="polite"></div>
+      <form id="ask"><input id="text" aria-label="Message" autocomplete="off" placeholder="add study pointers 45 min"><button id="send">Send</button></form>
+      <div class="chips" id="chips"></div>
+    </section>
+    <section aria-label="Your plan">
+      <h2>Your plan</h2>
+      <div id="plan"></div>
+    </section>
+  </div>
+  <details id="settings">
+    <summary>Settings</summary>
+    <p class="note">To talk to it normally, paste a Gemini API key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. Your messages and tasks are then sent to Google to be answered. The key stays in this browser. Don't tick the box on a shared computer.</p>
+    <form id="keyform"><input id="key" type="password" aria-label="Gemini API key" autocomplete="off" placeholder="Gemini API key"><button>Save</button></form>
+    <div class="row"><label class="tick"><input type="checkbox" id="keep"> Remember the key on this device</label><button type="button" class="plain" id="forget">Forget key</button><button type="button" class="plain" id="clear">Delete all tasks</button></div>
+  </details>
+</div>
+<script src="agent.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

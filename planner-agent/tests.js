@@ -1,0 +1,79 @@
+// Run with: node tests.js
+const assert = require("assert");
+const P = require("./agent.js");
+const today = "2026-12-28";
+let passed = 0;
+const test = async (name, fn) => { await fn(); passed++; console.log("ok", name); };
+const fresh = () => { const state = { tasks: [], next: 1 }; return { state, tools: P.makeTools(state, today) }; };
+const reply = (parts, status = 200) => ({ ok: status === 200, status, json: async () => ({ candidates: [{ content: { role: "model", parts } }] }) });
+
+(async () => {
+  await test("adds with defaults and fixes bad values", () => {
+    const { tools } = fresh();
+    const t = tools.add_task({ title: "  Read  ", date: "2026-02-31", priority: "huge", minutes: 9999 }).added;
+    assert.deepStrictEqual([t.title, t.date, t.priority, t.minutes], ["Read", today, "medium", 480]);
+    assert.ok(tools.add_task({}).error);
+  });
+  await test("update and delete report missing tasks", () => {
+    const { tools } = fresh();
+    assert.ok(tools.update_task({ id: 4, done: true }).error);
+    assert.ok(tools.delete_task({ id: 4 }).error);
+  });
+  await test("an update cannot change the id", () => {
+    const { tools } = fresh();
+    tools.add_task({ title: "A" });
+    assert.strictEqual(tools.update_task({ id: 1, done: true }).updated.id, 1);
+  });
+  await test("day plan puts high priority first with breaks", () => {
+    const { tools } = fresh();
+    tools.add_task({ title: "low", priority: "low", minutes: 30 });
+    tools.add_task({ title: "high", priority: "high", minutes: 45 });
+    const { slots } = tools.plan_day({ start: "17:00" });
+    assert.deepStrictEqual(slots.map((s) => [s.title, s.from, s.to]), [["high", "17:00", "17:45"], ["low", "17:55", "18:25"]]);
+  });
+  await test("tasks past midnight are reported", () => {
+    const { tools } = fresh();
+    tools.add_task({ title: "long", minutes: 120 });
+    assert.deepStrictEqual(tools.plan_day({ start: "23:00" }).did_not_fit, ["long"]);
+  });
+  await test("commands work without a key", () => {
+    const { tools, state } = fresh();
+    P.runCommand("add revise arrays tomorrow 45 min urgent", tools, today);
+    assert.deepStrictEqual([state.tasks[0].title, state.tasks[0].date, state.tasks[0].minutes, state.tasks[0].priority], ["revise arrays", "2026-12-29", 45, "high"]);
+    P.runCommand("done 1", tools, today);
+    assert.ok(state.tasks[0].done);
+    P.runCommand("delete 1", tools, today);
+    assert.strictEqual(state.tasks.length, 0);
+  });
+  await test("agent runs the chosen tools and returns results with ids and signatures", async () => {
+    const { tools, state } = fresh();
+    const sent = [];
+    const answers = [
+      reply([{ functionCall: { name: "add_task", id: "a", args: { title: "one" } }, thoughtSignature: "sig" }, { functionCall: { name: "add_task", id: "b", args: { title: "two", date: "2026-12-29" } } }]),
+      reply([{ text: "Added two tasks." }]),
+    ];
+    const out = await P.runAgent({ text: "plan", key: "k", history: [], tools, today, fetcher: async (u, o) => { sent.push(JSON.parse(o.body)); return answers.shift(); } });
+    assert.strictEqual(out.reply, "Added two tasks.");
+    assert.strictEqual(state.tasks.length, 2);
+    assert.strictEqual(sent[1].contents[1].parts[0].thoughtSignature, "sig");
+    assert.deepStrictEqual(sent[1].contents[2].parts.map((p) => p.functionResponse.id), ["a", "b"]);
+  });
+  await test("agent tries the next model name on 404", async () => {
+    const urls = [];
+    const out = await P.runAgent({ text: "hi", key: "k", history: [], tools: fresh().tools, today, fetcher: async (u) => { urls.push(u); return urls.length === 1 ? reply([], 404) : reply([{ text: "hello" }]); } });
+    assert.strictEqual(out.reply, "hello");
+    assert.ok(urls[1].includes(P.MODELS[1]));
+  });
+  await test("agent refuses unknown tools and stops looping", async () => {
+    let n = 0;
+    const out = await P.runAgent({ text: "x", key: "k", history: [], tools: fresh().tools, today, fetcher: async () => { n++; return reply([{ functionCall: { name: "constructor", args: {} } }]); } });
+    assert.strictEqual(n, 8);
+    assert.ok(/stopped/.test(out.reply));
+  });
+  await test("bad key gives a clear message and keeps history unchanged", async () => {
+    const history = [];
+    await assert.rejects(P.runAgent({ text: "x", key: "k", history, tools: fresh().tools, today, fetcher: async () => reply([], 400) }), /API key/);
+    assert.strictEqual(history.length, 0);
+  });
+  console.log(`${passed} tests passed`);
+})().catch((e) => { console.error(e); process.exit(1); });

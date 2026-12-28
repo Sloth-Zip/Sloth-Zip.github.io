@@ -1,0 +1,23 @@
+# Planner Agent
+
+A personal planner you talk to. Give it a goal and it creates the tasks, spreads them over days and builds a timetable.
+
+**[Live demo](https://sloth-zip.github.io/planner-agent/)**
+
+## How the agent works
+
+1. Your message goes to a Gemini model along with five tools: add, list, update, delete and plan a day.
+2. The model picks a tool. The page runs it on your task list and sends the result back.
+3. This repeats until the model answers in words (at most 8 rounds).
+
+## Using it
+
+- Without a key it understands simple commands: `add study pointers 45 min`, `done 2`, `plan my day from 17:00`.
+- With your own [Gemini API key](https://aistudio.google.com/apikey) (Settings) you can talk normally.
+- Tasks are saved in your browser. With a key, messages and tasks are sent to Google to be answered.
+
+## Run the tests
+
+```
+node tests.js
+```
