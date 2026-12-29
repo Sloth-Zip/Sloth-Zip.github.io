@@ -6,8 +6,9 @@
 
 ## What's on it
 - Light and dark themes with a liquid blur background
-- 11 projects with filters, live demos and code links
+- 12 projects with filters, live demos and code links
 - A one-qubit playground you can try on the page
+- [Planner Agent](https://sloth-zip.github.io/planner-agent/), a planner that uses AI tools to manage tasks
 - [Name Art](https://sloth-zip.github.io/name-art/), a rose drawn from my name in many scripts
 
 Plain HTML, CSS and JavaScript, with Three.js for the 3D background.
