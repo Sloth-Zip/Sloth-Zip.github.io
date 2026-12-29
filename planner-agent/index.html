@@ -6,75 +6,148 @@
 <title>Planner Agent | Amaan Naik</title>
 <meta name="description" content="A personal planner you talk to. It turns goals into tasks and a timetable.">
 <style>
-:root { color-scheme: light; --bg: #f5f2fc; --card: #ffffff; --line: #e4ddf5; --ink: #1b1530; --soft: #6a6285; --accent: #7c4dff; --tint: #efe9ff; --bad: #b3261e; }
-:root[data-theme="dark"] { color-scheme: dark; --bg: #0e0a18; --card: #191328; --line: #2d2546; --ink: #f2eefc; --soft: #a79fc2; --accent: #a78bfa; --tint: #271e45; --bad: #ff8a80; }
+:root { color-scheme: light; --bg: #f4f1fd; --card: rgba(255,255,255,0.68); --line: rgba(124,77,255,0.16); --ink: #1b1530; --soft: #645c80; --accent: #6f3cf5; --accent2: #c2409a; --tint: rgba(124,77,255,0.11); --field: #ffffff; --bad: #b3261e; --on: #ffffff; --shadow: 0 18px 50px rgba(80,50,160,0.13); }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #0b0715; --card: rgba(30,22,50,0.66); --line: rgba(167,139,250,0.2); --ink: #f3efff; --soft: #aba3c7; --accent: #a78bfa; --accent2: #f0abdc; --tint: rgba(167,139,250,0.15); --field: #151024; --bad: #ff8a80; --on: #15102a; --shadow: 0 18px 50px rgba(0,0,0,0.45); }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-.wrap { max-width: 940px; margin: 0 auto; padding: 16px; }
+[hidden] { display: none !important; }
+html { overflow-x: clip; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.blobs i { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(70px); opacity: 0.34; animation: drift 18s ease-in-out infinite alternate; }
+.blobs i:nth-child(1) { background: #8b5cf6; top: -18vmax; left: -12vmax; }
+.blobs i:nth-child(2) { background: #ec4899; top: 20vh; right: -22vmax; animation-delay: -6s; opacity: 0.24; }
+.blobs i:nth-child(3) { background: #38bdf8; bottom: -26vmax; left: 20vw; animation-delay: -11s; opacity: 0.22; }
+@keyframes drift { to { transform: translate(6vmax, 5vmax) scale(1.15); } }
+.wrap { max-width: 1060px; margin: 0 auto; padding: 16px 16px 40px; }
 header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 a { color: var(--accent); }
-h1 { font-size: clamp(1.8rem, 6vw, 2.6rem); margin: 24px 0 4px; letter-spacing: -0.02em; }
-h2 { font-size: 1rem; margin: 0 0 10px; }
-p.lead { margin: 0 0 20px; color: var(--soft); }
-.grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: start; }
-@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-section, details { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; min-width: 0; }
-details { margin-top: 16px; }
-summary { cursor: pointer; font-weight: 600; }
-#chat { height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-.msg { padding: 9px 13px; border-radius: 14px; max-width: 90%; white-space: pre-wrap; overflow-wrap: anywhere; }
-.you { align-self: flex-end; background: var(--accent); color: #fff; }
-:root[data-theme="dark"] .you { color: #14101f; }
-.bot { background: var(--tint); }
+h1 { font-size: clamp(2.3rem, 8vw, 4rem); line-height: 1.05; margin: 30px 0 8px; letter-spacing: -0.035em; }
+h1 span { background: linear-gradient(100deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+h2 { font-size: 1.05rem; margin: 0 0 12px; }
+p.lead { margin: 0 0 22px; color: var(--soft); max-width: 46ch; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 18px; min-width: 0; box-shadow: var(--shadow); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); animation: rise 0.6s both; }
+@keyframes rise { from { transform: translateY(16px); opacity: 0.4; } }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.stat { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.stat b { display: block; font-size: 1.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat small { color: var(--soft); }
+.ring { width: 54px; height: 54px; flex: none; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 7; }
+.ring .back { stroke: var(--tint); }
+.ring .front { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 0.7s cubic-bezier(.2,.8,.2,1); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.col { display: grid; gap: 16px; min-width: 0; }
+@media (max-width: 820px) { .grid { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr 1fr; } }
+#chat { height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; scrollbar-width: thin; }
+.msg { padding: 10px 14px; border-radius: 18px; max-width: 90%; white-space: pre-wrap; overflow-wrap: anywhere; animation: rise 0.3s both; }
+.you { align-self: flex-end; background: linear-gradient(120deg, var(--accent), var(--accent2)); color: var(--on); border-bottom-right-radius: 6px; }
+.bot { align-self: flex-start; background: var(--tint); border-bottom-left-radius: 6px; }
 .step { color: var(--soft); font-size: 0.8rem; }
 .bad { color: var(--bad); }
 form { display: flex; gap: 8px; margin-top: 12px; }
-input { flex: 1; min-width: 0; padding: 11px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; }
-button { font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 10px 16px; background: var(--accent); color: #fff; cursor: pointer; }
-:root[data-theme="dark"] button { color: #14101f; }
-button.plain, :root[data-theme="dark"] button.plain { background: var(--tint); color: var(--ink); }
+input, select { flex: 1; min-width: 0; padding: 11px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--field); color: var(--ink); font: inherit; }
+button { font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 10px 18px; background: linear-gradient(120deg, var(--accent), var(--accent2)); color: var(--on); cursor: pointer; transition: transform 0.18s; }
+button:hover { transform: translateY(-2px); }
+button:active { transform: scale(0.96); }
+button.plain { background: var(--tint); color: var(--ink); }
+button.round { flex: none; width: 46px; height: 46px; padding: 0; }
+button.listening { background: var(--bad); color: #fff; animation: pulse 1s infinite alternate; }
+@keyframes pulse { to { transform: scale(1.1); } }
 button:disabled { opacity: 0.55; cursor: wait; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.chips button { font-size: 0.82rem; font-weight: 500; padding: 6px 12px; }
+.chips button { font-size: 0.82rem; font-weight: 500; padding: 7px 13px; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 8px; }
+.week button { padding: 8px 0; border-radius: 16px; background: var(--tint); color: var(--ink); line-height: 1.2; font-weight: 500; min-width: 0; }
+.week button[aria-pressed="true"] { background: linear-gradient(160deg, var(--accent), var(--accent2)); color: var(--on); }
+.week b { display: block; font-size: 1.1rem; }
+.week small { display: block; font-size: 0.7rem; }
+.week i { display: block; width: 6px; height: 6px; border-radius: 50%; margin: 3px auto 0; background: currentColor; opacity: 0; }
+.week .busy i { opacity: 0.8; }
 ul { list-style: none; margin: 0; padding: 0; }
-.day { font-size: 0.8rem; color: var(--soft); margin: 12px 0 4px; }
-li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
-li input { flex: none; width: 20px; height: 20px; accent-color: var(--accent); }
+.group { font-size: 0.8rem; color: var(--soft); margin: 12px 0 2px; }
+li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+li input { flex: none; width: 24px; height: 24px; padding: 0; accent-color: var(--accent); cursor: pointer; }
 li .what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-li small { display: block; color: var(--soft); }
-li.done .what { text-decoration: line-through; opacity: 0.6; }
-li button { padding: 4px 10px; }
-.empty { color: var(--soft); }
-.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+li small { display: flex; gap: 6px; flex-wrap: wrap; color: var(--soft); align-items: center; }
+.tag { font-size: 0.7rem; border-radius: 999px; padding: 1px 8px; background: var(--tint); }
+.tag.high { background: rgba(236,72,153,0.2); }
+li.done .what { text-decoration: line-through; opacity: 0.55; }
+li button { flex: none; width: 34px; height: 34px; padding: 0; }
+.empty { color: var(--soft); text-align: center; padding: 18px 0; margin: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+.row input[type="time"] { flex: 0 1 140px; }
+.slot { display: grid; grid-template-columns: 56px 1fr; gap: 10px; }
+.slot time { color: var(--soft); font-size: 0.85rem; padding-top: 8px; font-variant-numeric: tabular-nums; }
+.slot div { border-left: 3px solid var(--accent); background: var(--tint); border-radius: 4px 14px 14px 4px; padding: 8px 12px; margin-bottom: 8px; overflow-wrap: anywhere; min-width: 0; }
+.focus { text-align: center; margin-bottom: 16px; }
+.focus .clock { font-size: clamp(3.4rem, 16vw, 6rem); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.bar { height: 8px; border-radius: 9px; background: var(--tint); overflow: hidden; }
+.bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+.focus .row { justify-content: center; }
+details.card { margin-top: 16px; }
+summary { cursor: pointer; font-weight: 600; }
 label.tick { display: flex; gap: 8px; align-items: center; font-size: 0.9rem; }
-.note { color: var(--soft); font-size: 0.85rem; }
+label.tick input { flex: none; }
+.note { color: var(--soft); font-size: 0.85rem; font-weight: 400; }
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
 <div class="wrap">
   <header><a href="../">&lsaquo; Portfolio</a><button type="button" class="plain" id="theme">Dark</button></header>
-  <h1>Planner Agent</h1>
-  <p class="lead">Tell it your goal. It makes the tasks, spreads them over days and builds your timetable.</p>
-  <div class="grid">
-    <section aria-label="Chat">
-      <h2>Ask your planner <span class="note" id="mode"></span></h2>
-      <div id="chat" role="log" aria-live="polite"></div>
-      <form id="ask"><input id="text" aria-label="Message" autocomplete="off" placeholder="add study pointers 45 min"><button id="send">Send</button></form>
-      <div class="chips" id="chips"></div>
-    </section>
-    <section aria-label="Your plan">
-      <h2>Your plan</h2>
-      <div id="plan"></div>
-    </section>
+  <h1><span id="hello">Hello.</span><br>Plan it. Do it.</h1>
+  <p class="lead">Tell your planner a goal. It makes the tasks, spreads them over days and builds your timetable.</p>
+
+  <div class="stats">
+    <div class="card stat"><svg class="ring" viewBox="0 0 54 54" aria-hidden="true"><circle class="back" cx="27" cy="27" r="22"/><circle class="front" id="ring" cx="27" cy="27" r="22"/></svg><div><b id="percent">0%</b><small>done today</small></div></div>
+    <div class="card stat"><div><b id="count">0/0</b><small>tasks today</small></div></div>
+    <div class="card stat"><div><b id="left">0m</b><small>work left today</small></div></div>
+    <div class="card stat"><div><b id="streak">0</b><small>day streak &#128293;</small></div></div>
   </div>
-  <details id="settings">
+
+  <section class="card focus" id="focus" hidden aria-label="Focus timer">
+    <div class="note" id="focusname"></div>
+    <div class="clock" id="clock">25:00</div>
+    <div class="bar"><span id="fill"></span></div>
+    <div class="row"><button type="button" id="pause">Pause</button><button type="button" class="plain" id="finish">Mark done</button><button type="button" class="plain" id="stop">Close</button></div>
+  </section>
+
+  <div class="grid">
+    <div class="col">
+      <section class="card" aria-label="Chat">
+        <h2>Ask your planner <span class="note" id="mode"></span></h2>
+        <div id="chat" role="log" aria-live="polite"></div>
+        <form id="ask"><input id="text" aria-label="Message" autocomplete="off" placeholder="learn pointers in 7 days"><button type="button" class="plain round" id="mic" aria-label="Speak" hidden>&#127908;</button><button id="send">Send</button></form>
+        <div class="chips" id="chips"></div>
+      </section>
+    </div>
+    <div class="col">
+      <section class="card" aria-label="Your plan">
+        <h2>Your week</h2>
+        <div class="week" id="week"></div>
+        <div id="plan"></div>
+        <form id="quick"><input id="title" aria-label="New task" autocomplete="off" placeholder="Add a task to this day"><button class="round" aria-label="Add task">+</button></form>
+      </section>
+      <section class="card" aria-label="Timetable">
+        <h2>Timetable</h2>
+        <div id="timeline"></div>
+        <div class="row"><label class="tick">Start <input type="time" id="start" value="17:00"></label><button type="button" class="plain" id="export">Add to calendar</button></div>
+      </section>
+    </div>
+  </div>
+
+  <details class="card" id="settings">
     <summary>Settings</summary>
     <p class="note">To talk to it normally, paste a Gemini API key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. Your messages and tasks are then sent to Google to be answered. The key stays in this browser. Don't tick the box on a shared computer.</p>
     <form id="keyform"><input id="key" type="password" aria-label="Gemini API key" autocomplete="off" placeholder="Gemini API key"><button>Save</button></form>
     <div class="row"><label class="tick"><input type="checkbox" id="keep"> Remember the key on this device</label><button type="button" class="plain" id="forget">Forget key</button><button type="button" class="plain" id="clear">Delete all tasks</button></div>
   </details>
 </div>
-<script src="agent.js"></script>
-<script src="app.js"></script>
+<script src="agent.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

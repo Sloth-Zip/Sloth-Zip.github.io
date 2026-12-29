@@ -40,6 +40,7 @@
         if (!task) return { error: `There is no task ${args.id}.` };
         const { id, ...rest } = args;
         Object.assign(task, clean(rest, today));
+        if (task.done) task.doneOn = task.doneOn || today; else delete task.doneOn;
         return { updated: task };
       },
       delete_task(args) {
@@ -122,11 +123,57 @@
     return `The model could not be reached (error ${status}). Try again shortly.`;
   }
 
+  // Numbers for the dashboard. The streak counts days in a row with at least one task finished.
+  function stats(tasks, today) {
+    const todays = tasks.filter((t) => t.date === today);
+    const finished = new Set(tasks.filter((t) => t.done).map((t) => t.doneOn));
+    let streak = 0;
+    for (let day = finished.has(today) ? today : addDays(today, -1); finished.has(day); day = addDays(day, -1)) streak++;
+    return {
+      done: todays.filter((t) => t.done).length,
+      total: todays.length,
+      minutesLeft: todays.filter((t) => !t.done).reduce((n, t) => n + t.minutes, 0),
+      streak,
+      overdue: tasks.filter((t) => !t.done && t.date < today).length,
+    };
+  }
+
+  // Ready-made study plans, so goals work without a key: one step a day.
+  const STEPS = [
+    ["Read the basics of", 45, "high"], ["Write your own notes on", 30, "medium"], ["Do easy practice on", 45, "high"],
+    ["Do harder problems on", 60, "high"], ["Build something small with", 60, "medium"], ["Fix your weak spots in", 40, "medium"], ["Test yourself on", 30, "high"],
+  ];
+  function goalPlan(topic, days, tools, today) {
+    const n = Math.min(14, Math.max(2, days));
+    const added = [];
+    for (let i = 0; i < n; i++) {
+      // Spread the seven steps over the days, always starting with basics and ending with a test.
+      const [verb, minutes, priority] = STEPS[Math.round((i * (STEPS.length - 1)) / (n - 1))];
+      added.push(tools.add_task({ title: `${verb} ${topic}`, date: addDays(today, i), minutes, priority }).added);
+    }
+    return added;
+  }
+
+  // A calendar file (.ics) from a day's timetable, in the phone's own time.
+  function toCalendar(plan, stamp) {
+    const at = (time) => plan.date.replace(/-/g, "") + "T" + time.replace(":", "") + "00";
+    const safe = (t) => t.replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/[\r\n]+/g, " ");
+    const events = plan.slots.map((x) => ["BEGIN:VEVENT", `UID:${plan.date}-${x.id}@planner`, `DTSTAMP:${stamp}`,
+      `DTSTART:${at(x.from)}`, `DTEND:${x.to === "00:00" ? at("23:59") : at(x.to)}`, `SUMMARY:${safe(x.title)}`, "END:VEVENT"].join("\r\n"));
+    return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Planner Agent//EN", ...events, "END:VCALENDAR", ""].join("\r\n");
+  }
+
   // Without a key, a few plain commands still work.
   function runCommand(text, tools, today, onStep = () => {}) {
     const run = (name, args) => { const r = tools[name](args); onStep(name, r); return r; };
     let m;
     const say = text.trim();
+    if ((m = /^(?:goal|learn|study)\s+(.+?)(?:\s+in\s+(?:(\d+)\s*days?|a\s+week|(\d+)\s*weeks?))?$/i.exec(say))) {
+      const days = m[2] ? +m[2] : m[3] ? +m[3] * 7 : 7;
+      const added = goalPlan(m[1].slice(0, 80), days, tools, today);
+      onStep("add_task", { added: { title: `${added.length} steps for ${m[1]}` } });
+      return `Made a ${added.length}-day plan for ${m[1]}. Tap a day above the list to see each step.`;
+    }
     if ((m = /^add\s+(.+)$/i.exec(say))) {
       let title = m[1], date = today, priority = "medium", minutes = 30, x;
       if (/\s+tomorrow\b/i.test(title)) { date = addDays(today, 1); title = title.replace(/\s+tomorrow\b/i, ""); }
@@ -145,9 +192,9 @@
       const r = run("plan_day", { start: m[1] });
       return r.slots.length ? "Here is your day:\n" + r.slots.map((s) => `${s.from} to ${s.to}  ${s.title}`).join("\n") : "Nothing open for today. Add a task first.";
     }
-    return "Without a key I understand: add study pointers 45 min, done 2, delete 2, plan my day from 17:00. Add a key under Settings to talk normally.";
+    return "Without a key I understand: learn pointers in 7 days, add revise arrays 45 min, done 2, delete 2, plan my day from 17:00. Add a key under Settings to talk normally.";
   }
 
-  const api = { makeTools, runAgent, runCommand, dayOf, addDays, DECLARATIONS, MODELS };
+  const api = { stats, goalPlan, toCalendar, makeTools, runAgent, runCommand, dayOf, addDays, DECLARATIONS, MODELS };
   if (typeof module !== "undefined") module.exports = api; else root.Planner = api;
 })(this);

@@ -75,5 +75,36 @@ const reply = (parts, status = 200) => ({ ok: status === 200, status, json: asyn
     await assert.rejects(P.runAgent({ text: "x", key: "k", history, tools: fresh().tools, today, fetcher: async () => reply([], 400) }), /API key/);
     assert.strictEqual(history.length, 0);
   });
+  await test("streak counts days in a row and allows today to be open", () => {
+    const t = (doneOn) => ({ date: today, done: true, doneOn, minutes: 30 });
+    assert.strictEqual(P.stats([t("2026-12-27"), t("2026-12-26"), t("2026-12-24")], today).streak, 2);
+    assert.strictEqual(P.stats([t(today), t("2026-12-27")], today).streak, 2);
+    assert.strictEqual(P.stats([], today).streak, 0);
+  });
+  await test("finishing and reopening sets and clears the finish day", () => {
+    const { tools, state } = fresh();
+    tools.add_task({ title: "A" });
+    tools.update_task({ id: 1, done: true });
+    assert.strictEqual(state.tasks[0].doneOn, today);
+    tools.update_task({ id: 1, done: false });
+    assert.strictEqual(state.tasks[0].doneOn, undefined);
+  });
+  await test("a goal becomes one step a day, basics first and test last", () => {
+    const { tools, state } = fresh();
+    P.runCommand("learn C pointers in 5 days", tools, today);
+    assert.strictEqual(state.tasks.length, 5);
+    assert.ok(/^Read the basics of C pointers$/.test(state.tasks[0].title));
+    assert.ok(/^Test yourself/.test(state.tasks[4].title));
+    assert.strictEqual(state.tasks[4].date, "2027-01-01");
+    P.runCommand("study guitar in a week", tools, today);
+    assert.strictEqual(state.tasks.length, 12);
+  });
+  await test("calendar file has events and escapes titles", () => {
+    const { tools } = fresh();
+    tools.add_task({ title: "Read, revise; repeat", minutes: 30 });
+    const ics = P.toCalendar(tools.plan_day({ start: "17:00" }), "20261228T000000Z");
+    assert.ok(ics.includes("DTSTART:20261228T170000") && ics.includes("DTEND:20261228T173000"));
+    assert.ok(ics.includes("SUMMARY:Read\\, revise\\; repeat"));
+  });
   console.log(`${passed} tests passed`);
 })().catch((e) => { console.error(e); process.exit(1); });
