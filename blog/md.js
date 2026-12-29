@@ -4,7 +4,9 @@
   const inline = (s) => escape(s).split(/(`[^`]+`)/).map((part) => {
     if (part.length > 1 && part[0] === "`") return "<code>" + part.slice(1, -1) + "</code>";
     return part
+      .replace(/!\[([^\]]*)\]\(((?:https?:\/\/|\/|\.\.?\/|images\/)[^)\s]*)\)/g, '<img src="$2" alt="$1" loading="lazy">')
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[\s(])\*([^*\s][^*]*)\*(?=[\s).,!?:;]|$)/g, "$1<em>$2</em>")
       .replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/|\.\.?\/|#)[^)\s]*)\)/g, '<a href="$2">$1</a>');
   }).join("");
 
@@ -30,7 +32,9 @@
         const kind = m[1] ? "ul" : "ol";
         if (list !== kind) { close(); out += "<" + kind + ">"; list = kind; }
         out += "<li>" + inline(m[2]) + "</li>";
-      } else if (!line.trim()) close();
+      } else if ((m = /^>\s?(.*)/.exec(line))) { close(); out += "<blockquote>" + inline(m[1]) + "</blockquote>"; }
+      else if (/^---+$/.test(line.trim())) { close(); out += "<hr>"; }
+      else if (!line.trim()) close();
       else { if (list) close(); para.push(line.trim()); }
     }
     if (code !== null) out += "<pre><code>" + escape(code.join("\n")) + "</code></pre>";

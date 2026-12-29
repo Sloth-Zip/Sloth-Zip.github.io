@@ -2,10 +2,10 @@
 
 **[Read it](https://sloth-zip.github.io/blog/)**
 
-## Write a new post (on github.com, no tools needed)
+## Write a post
 
-1. In `blog/posts`, choose **Add file**, then **Create new file**. Name it like `my-first-trip.md` and write your post.
-2. Open `blog/posts.json`, copy one line, and change the slug (the file name without `.md`), title, date, tag and summary. Lines are separated by commas, with no comma after the last one.
-3. Commit. The post is live in a minute or two.
+Open [the Write page](https://sloth-zip.github.io/blog/write.html), connect a GitHub token once (the page shows how) and press Publish. You can also edit, pin, delete, add a cover and add photos there.
 
-Formatting: `## Heading`, `- list`, `**bold**`, `[link](https://example.com)` and code between lines of three backticks.
+## What readers get
+
+Search, topics, a featured post, contents list, reading time, read-aloud, bigger text, share, copy buttons on code and newer or older links.

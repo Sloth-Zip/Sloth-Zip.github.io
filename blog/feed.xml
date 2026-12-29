@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Amaan's blog</title><link>https://sloth-zip.github.io/blog/</link><description>Notes on what I build and what I learn.</description>
+<item><title>Hello, this is my blog</title><link>https://sloth-zip.github.io/blog/#hello</link><guid>https://sloth-zip.github.io/blog/#hello</guid><pubDate>Tue, 29 Dec 2026 12:00:00 GMT</pubDate><description>Who I am and what I plan to write about.</description></item>
+<item><title>How my Planner Agent works</title><link>https://sloth-zip.github.io/blog/#planner-agent</link><guid>https://sloth-zip.github.io/blog/#planner-agent</guid><pubDate>Tue, 29 Dec 2026 12:00:00 GMT</pubDate><description>A model picks a tool, my code runs it, and this repeats.</description></item>
+<item><title>A 3D rose made of letters</title><link>https://sloth-zip.github.io/blog/#rose-from-letters</link><guid>https://sloth-zip.github.io/blog/#rose-from-letters</guid><pubDate>Tue, 29 Dec 2026 12:00:00 GMT</pubDate><description>How thousands of letters turn into a flower you can spin.</description></item>
+</channel></rss>
