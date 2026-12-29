@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sloth-zip.github.io/sitemap.xml
