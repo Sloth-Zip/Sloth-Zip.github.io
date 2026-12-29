@@ -106,5 +106,29 @@ const reply = (parts, status = 200) => ({ ok: status === 200, status, json: asyn
     assert.ok(ics.includes("DTSTART:20261228T170000") && ics.includes("DTEND:20261228T173000"));
     assert.ok(ics.includes("SUMMARY:Read\\, revise\\; repeat"));
   });
+  await test("set times are kept and other tasks fill around them", () => {
+    const { tools, state } = fresh();
+    P.runCommand("add maths class at 5pm 60 min", tools, today);
+    tools.add_task({ title: "Revise", minutes: 30 });
+    assert.strictEqual(state.tasks[0].at, "17:00");
+    assert.deepStrictEqual(tools.plan_day({ start: "17:00" }).slots.map((s) => s.from), ["17:00", "18:10"]);
+  });
+  await test("catch up moves overdue work and memory can be forgotten", () => {
+    const { tools, state } = fresh();
+    tools.add_task({ title: "Old", date: "2026-01-01", minutes: 120 });
+    tools.add_task({ title: "Older", date: "2026-01-02", minutes: 120 });
+    assert.strictEqual(tools.catch_up().moved, 2);
+    assert.ok(state.tasks.every((t) => t.date >= today));
+    tools.remember({ fact: "College till 4pm" });
+    assert.strictEqual(tools.forget({ about: "college" }).forgotten, 1);
+  });
+  await test("agent can search the web and then answer", async () => {
+    const seen = [];
+    let n = 0;
+    const out = await P.runAgent({ text: "x", key: "k", history: [], tools: fresh().tools, today, onStep: (name, r) => seen.push(name, r.answer),
+      fetcher: async () => { n++; if (n === 1) return reply([{ functionCall: { name: "web_search", args: { query: "q" } } }]); return reply([{ text: n === 2 ? "found" : "done" }]); } });
+    assert.deepStrictEqual(seen, ["web_search", "found"]);
+    assert.strictEqual(out.reply, "done");
+  });
   console.log(`${passed} tests passed`);
 })().catch((e) => { console.error(e); process.exit(1); });

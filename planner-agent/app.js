@@ -13,6 +13,9 @@ try {
 } catch (e) {}
 let key = session.get("planner.key") || local.get("planner.key") || "";
 let history = [];
+let chatLog = [];
+try { chatLog = JSON.parse(local.get("planner.chat")) || []; } catch (e) {}
+let before = null; // the plan as it was before the last message, for Undo
 const today = () => Planner.dayOf(new Date());
 const tools = () => Planner.makeTools(state, today());
 const save = () => local.set("planner.tasks", JSON.stringify(state));
@@ -20,7 +23,9 @@ const save = () => local.set("planner.tasks", JSON.stringify(state));
 function add(cls, text) {
   const el = document.createElement("div");
   el.className = cls;
-  el.textContent = text;
+  if (cls.startsWith("msg bot")) el.innerHTML = MD.toHtml(text); // MD escapes everything first
+  else el.textContent = text;
+  if (cls.startsWith("msg")) { chatLog = [...chatLog, [cls, text]].slice(-30); local.set("planner.chat", JSON.stringify(chatLog)); }
   $("chat").append(el);
   $("chat").scrollTop = $("chat").scrollHeight;
   return el;
@@ -32,9 +37,20 @@ const STEPS = {
   update_task: (r) => `Updated: ${r.updated.title}`,
   delete_task: (r) => `Removed: ${r.deleted.title}`,
   plan_day: (r) => `Planned ${r.date}`,
+  catch_up: (r) => `Moved ${r.moved} overdue`,
+  remember: (r) => `Remembered: ${r.remembered}`,
+  forget: (r) => `Forgot ${r.forgotten}`,
+  web_search: (r) => `Searched the web: ${r.query}`,
 };
 function onStep(name, result) {
   add("step", result.error || STEPS[name](result));
+  for (const s of result.sources || []) {
+    if (!/^https:\/\//.test(s.url)) continue;
+    const a = add("step", "");
+    const link = element("a", s.title || s.url);
+    link.href = s.url; link.target = "_blank"; link.rel = "noopener";
+    a.append(link);
+  }
   save();
   render();
 }
@@ -63,7 +79,7 @@ function row(t) {
   };
   const what = element("span", t.title, "what");
   const info = element("small");
-  info.append(element("span", `#${t.id}`), element("span", `${t.minutes} min`), element("span", t.priority, "tag " + t.priority));
+  info.append(element("span", `#${t.id}`), ...(t.at ? [element("span", "at " + t.at)] : []), element("span", `${t.minutes} min`), element("span", t.priority, "tag " + t.priority));
   if (t.date < today()) info.append(element("span", "from " + dayName(t.date, { day: "numeric", month: "short" })));
   what.append(info);
   const button = (label, name, act) => {
@@ -139,6 +155,16 @@ function render() {
   if (!plan.children.length) plan.append(element("p", "Nothing here yet. Add a task or give the planner a goal.", "empty"));
   if (later) plan.append(element("p", `${later} more after this week.`, "note"));
   renderTimeline();
+  const notes = state.notes || [];
+  $("memory").textContent = "";
+  if (!notes.length) $("memory").append(element("p", "Nothing yet. Say: remember I have college till 4pm.", "note"));
+  for (const n of notes) {
+    const b = element("button", n + "  \u2715", "plain");
+    b.type = "button";
+    b.setAttribute("aria-label", "Forget: " + n);
+    b.onclick = () => { state.notes = state.notes.filter((x) => x !== n); history = []; save(); render(); };
+    $("memory").append(b);
+  }
 }
 
 // Focus timer. It counts from the clock, so it stays right even when the tab sleeps.
@@ -241,13 +267,18 @@ if (Speech) {
   };
 }
 
+function offerUndo() {
+  const changed = JSON.stringify(state) !== before;
+  $("undo").hidden = !changed;
+}
 async function ask(text) {
   add("msg you", text);
-  if (!key) return add("msg bot", Planner.runCommand(text, tools(), today(), onStep));
+  before = JSON.stringify(state);
+  if (!key) { add("msg bot", Planner.runCommand(text, tools(), today(), onStep, state)); save(); return offerUndo(); }
   $("send").disabled = true;
   const wait = add("step", "Thinking…");
   try {
-    const out = await Planner.runAgent({ text, key, history, tools: tools(), today: today(), fetcher: (u, o) => fetch(u, o), onStep });
+    const out = await Planner.runAgent({ text, key, history, tools: tools(), today: today(), notes: state.notes || [], now: new Date().toTimeString().slice(0, 5), fetcher: (u, o) => fetch(u, o), onStep });
     history = out.history.length > 40 ? [] : out.history; // start fresh before the chat gets long and costly
     add("msg bot", out.reply);
   } catch (e) {
@@ -255,6 +286,8 @@ async function ask(text) {
   } finally {
     wait.remove();
     $("send").disabled = false;
+    save();
+    offerUndo();
   }
 }
 
@@ -268,9 +301,10 @@ $("ask").onsubmit = (e) => {
 
 function mode() {
   $("mode").textContent = key ? "· AI on" : "· basic commands";
+  $("turnon").hidden = !!key;
   const ideas = key
-    ? ["Help me learn C pointers in a week", "Plan my day from 5pm", "What is still left today?"]
-    : ["learn C pointers in 7 days", "study DSA basics in 14 days", "add practice guitar 30 min", "plan my day from 17:00"];
+    ? ["Brief me", "Make me a 2 week DSA plan", "Explain pointers with an example", "Plan my day from 5pm", "Catch up"]
+    : ["brief me", "learn C pointers in 7 days", "add practice guitar at 6pm", "plan my day from 17:00", "catch up"];
   $("chips").textContent = "";
   for (const idea of ideas) {
     const b = element("button", idea, "plain");
@@ -298,7 +332,7 @@ let armed = null;
 $("clear").onclick = () => {
   if (!armed) { $("clear").textContent = "Tap again to delete"; armed = setTimeout(() => { $("clear").textContent = "Delete all tasks"; armed = null; }, 4000); return; }
   clearTimeout(armed); armed = null;
-  state = { tasks: [], next: 1 }; history = []; save(); render();
+  state = { tasks: [], next: 1, notes: state.notes || [] }; history = []; chatLog = []; local.drop("planner.chat"); $("chat").textContent = ""; $("undo").hidden = true; save(); render();
   $("clear").textContent = "Delete all tasks";
 };
 
@@ -313,4 +347,30 @@ const hour = new Date().getHours();
 $("hello").textContent = hour < 12 ? "Good morning." : hour < 17 ? "Good afternoon." : "Good evening.";
 mode();
 render();
-add("msg bot", key ? "Hi. What do you want to get done?" : "Hi. Tap a goal below and watch your week fill up.");
+$("undo").onclick = () => {
+  state = JSON.parse(before); history = []; $("undo").hidden = true; save(); render(); add("step", "Undone.");
+};
+$("turnon").onclick = () => { $("settings").open = true; $("settings").scrollIntoView({ behavior: "smooth" }); $("key").focus({ preventScroll: true }); };
+
+// Reminders for tasks with a set time, while this page is open.
+const reminded = new Set();
+$("remind").hidden = !window.Notification || Notification.permission === "granted";
+$("remind").onclick = () => Notification.requestPermission().then((p) => { $("remind").hidden = p === "granted"; });
+function remind() {
+  const now = new Date().toTimeString().slice(0, 5);
+  for (const t of state.tasks) {
+    if (t.done || t.date !== today() || t.at !== now || reminded.has(t.id + now)) continue;
+    reminded.add(t.id + now);
+    add("msg bot", `It is ${now}. Time for **${t.title}**.`);
+    try { if (Notification.permission === "granted") new Notification("Planner", { body: t.title }); } catch (e) {}
+  }
+}
+setInterval(remind, 15000);
+
+if (chatLog.length) {
+  const saved = chatLog;
+  chatLog = [];
+  saved.forEach(([cls, text]) => add(cls, text));
+}
+add("msg bot", Planner.briefing(state.tasks, today()));
+chatLog.pop(); // the greeting is made fresh each visit

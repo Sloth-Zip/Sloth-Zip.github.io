@@ -45,7 +45,8 @@ p.lead { margin: 0 0 22px; color: var(--soft); max-width: 46ch; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
 .col { display: grid; gap: 16px; min-width: 0; }
 @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr 1fr; } }
-#chat { height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; scrollbar-width: thin; }
+.msg > :first-child { margin-top: 0; } .msg > :last-child { margin-bottom: 0; } .msg { white-space: normal !important; } .msg p, .msg ul, .msg ol, .msg pre { margin: 6px 0; } .msg ul, .msg ol { list-style: revert; padding-left: 20px; } .msg li { display: list-item; border: 0; padding: 0; } .msg pre { overflow-x: auto; font-size: 0.82rem; }
+#chat { height: min(62vh, 520px); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; scrollbar-width: thin; }
 .msg { padding: 10px 14px; border-radius: 18px; max-width: 90%; white-space: pre-wrap; overflow-wrap: anywhere; animation: rise 0.3s both; }
 .you { align-self: flex-end; background: linear-gradient(120deg, var(--accent), var(--accent2)); color: var(--on); border-bottom-right-radius: 6px; }
 .bot { align-self: flex-start; background: var(--tint); border-bottom-left-radius: 6px; }
@@ -130,6 +131,7 @@ label.tick input { flex: none; }
         <div id="chat" role="log" aria-live="polite"></div>
         <form id="ask"><input id="text" aria-label="Message" autocomplete="off" placeholder="learn pointers in 7 days"><button type="button" class="plain round" id="mic" aria-label="Speak" hidden>&#127908;</button><button id="send">Send</button></form>
         <div class="chips" id="chips"></div>
+        <div class="row"><button type="button" id="turnon">&#10024; Turn on the AI (free key)</button><button type="button" class="plain" id="undo" hidden>&#8630; Undo</button><button type="button" class="plain" id="remind" hidden>&#128276; Remind me</button></div>
       </section>
     </div>
     <div class="col">
@@ -147,6 +149,11 @@ label.tick input { flex: none; }
     </div>
   </div>
 
+  <section class="card" style="margin-top:16px" aria-label="Memory">
+    <h2>What I remember about you</h2>
+    <div class="chips" id="memory"></div>
+  </section>
+
   <details class="card" id="settings">
     <summary>Settings</summary>
     <p class="note">To talk to it normally, paste a Gemini API key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. Your messages and tasks are then sent to Google to be answered. The key stays in this browser. Don't tick the box on a shared computer.</p>
@@ -154,8 +161,9 @@ label.tick input { flex: none; }
     <div class="row"><label class="tick"><input type="checkbox" id="keep"> Remember the key on this device</label><button type="button" class="plain" id="forget">Forget key</button><button type="button" class="plain" id="clear">Delete all tasks</button></div>
   </details>
 </div>
-<script src="agent.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="../blog/md.js?v=3"></script>
+<script src="agent.js?v=3"></script>
+<script src="app.js?v=3"></script>
 <script src="/fx.js" defer></script>
 </body>
 </html>
