@@ -10,6 +10,7 @@
 - 12 projects with filters, live demos and code links
 - A one-qubit playground you can try on the page
 - [Planner Agent](https://sloth-zip.github.io/planner-agent/), a planner that uses AI tools to manage tasks
+- [Blog](https://sloth-zip.github.io/blog/) with search, tags and posts written in Markdown
 - [Name Art](https://sloth-zip.github.io/name-art/), a rose drawn from my name in many scripts
 
 ![tests](https://github.com/Sloth-Zip/Sloth-Zip.github.io/actions/workflows/tests.yml/badge.svg)

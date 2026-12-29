@@ -11,3 +11,4 @@ jobs:
         with:
           node-version: 22
       - run: node planner-agent/tests.js
+      - run: node blog/tests.js

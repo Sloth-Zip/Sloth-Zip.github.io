@@ -1,0 +1,5 @@
+[
+  { "slug": "hello", "title": "Hello, this is my blog", "date": "2026-12-29", "tag": "Me", "summary": "Who I am and what I plan to write about." },
+  { "slug": "planner-agent", "title": "How my Planner Agent works", "date": "2026-12-29", "tag": "AI", "summary": "A model picks a tool, my code runs it, and this repeats." },
+  { "slug": "rose-from-letters", "title": "A 3D rose made of letters", "date": "2026-12-29", "tag": "Code", "summary": "How thousands of letters turn into a flower you can spin." }
+]

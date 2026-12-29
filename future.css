@@ -1,0 +1,16 @@
+@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap");
+/* The extra light and structure of the Future theme. Colours come from the recoloured page styles. */
+:root[data-theme="future"] body { background-color: #030712; }
+:root[data-theme="future"] body::after { content: ""; position: fixed; z-index: -1; pointer-events: none; left: -60%; right: -60%; bottom: 0; height: 46vh;
+  background-image: linear-gradient(rgba(57, 230, 255, 0.4) 1px, transparent 1px), linear-gradient(90deg, rgba(57, 230, 255, 0.4) 1px, transparent 1px);
+  background-size: 56px 56px; transform: perspective(340px) rotateX(58deg); transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(transparent, #000 75%); mask-image: linear-gradient(transparent, #000 75%); opacity: 0.85; animation: future-grid 2.4s linear infinite; }
+:root[data-theme="future"]::after { content: ""; position: fixed; inset: 0; z-index: 2147482000; pointer-events: none; background: repeating-linear-gradient(transparent 0 3px, rgba(140, 240, 255, 0.035) 3px 4px); }
+:root[data-theme="future"] :is(.win, .card, .stage, section.card, .panel, .stat) { border-color: rgba(57, 230, 255, 0.42); box-shadow: 0 0 0 1px rgba(57, 230, 255, 0.08), 0 0 34px rgba(57, 230, 255, 0.16), inset 0 0 40px rgba(255, 61, 203, 0.05); }
+:root[data-theme="future"] h1 { filter: drop-shadow(0 0 18px rgba(57, 230, 255, 0.55)); }
+:root[data-theme="future"] h2 { text-shadow: 0 0 14px rgba(57, 230, 255, 0.45); }
+:root[data-theme="future"] :is(button, .repo, a.hi):hover { box-shadow: 0 0 22px rgba(57, 230, 255, 0.55); }
+:root[data-theme="future"] ::selection { background: #ff3dcb; color: #030712; }
+@keyframes future-grid { to { background-position: 0 56px, 0 0; } }
+@media (max-width: 640px), (prefers-reduced-motion: reduce) { :root[data-theme="future"] body::after { animation: none; } }
+:root[data-theme="future"] h1 { font-family: Orbitron, Michroma, Inter, sans-serif; }

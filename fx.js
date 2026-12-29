@@ -29,13 +29,21 @@
     if (l < 0.25) return toRgb(160, Math.min(s, 0.6), l);
     return toRgb(155, Math.min(Math.max(s, 0.55), 0.8), l * (l < 0.8 ? 0.82 : 0.9));
   }
-  function recolour(css) {
+  // Future: violets and blues become electric cyan, pinks become magenta, dark surfaces become deep navy.
+  function neon(r, g, b) {
+    var c = toHsl(r, g, b), h = c[0], s = c[1], l = c[2];
+    if (s < 0.06 || h < 180 || h > 350) return null;
+    if (l < 0.18) return toRgb(225, Math.max(s, 0.55), l * 0.8);
+    if (h >= 290) return toRgb(315, 1, Math.min(Math.max(l, 0.5), 0.74));
+    return toRgb(188, 1, l > 0.86 ? l : Math.min(Math.max(l, 0.45), 0.72));
+  }
+  function recolour(css, map) {
     return css.replace(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b(?![-\w])/g, function (all, x) {
       if (x.length === 3) x = x.replace(/./g, "$&$&");
-      var n = swap(parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4), 16));
+      var n = map(parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4), 16));
       return n ? "rgb(" + n.join(", ") + ")" : all;
     }).replace(/(rgba?)\(\s*(\d+),\s*(\d+),\s*(\d+)([^)]*)\)/g, function (all, fn, r, g, b, rest) {
-      var n = swap(+r, +g, +b);
+      var n = map(+r, +g, +b);
       return n ? fn + "(" + n.join(", ") + rest + ")" : all;
     });
   }
@@ -44,47 +52,69 @@
     ':root[data-theme="emerald"] body { background-image: radial-gradient(ellipse 80% 40% at 50% -5%, rgba(16, 185, 129, 0.24), transparent 70%); }' +
     ':root[data-theme="emerald"] body::before { background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(16, 185, 129, 0.22), transparent 70%), var(--bg); }';
 
-  function emeraldCss() {
-    if (!hasLight) return DEEP;
+  var NEON = ':root[data-theme="future"] { --bg: #030712; --ink: #e6fbff; --mute: #8fb6c9; --line: rgba(57, 230, 255, 0.28); --blue: #0891b2; --blue-hi: #39e6ff; --violet: #ff3dcb; --fill: rgba(57, 230, 255, 0.12); --raised: #155e75; --card: #07111f; }' +
+    ':root[data-theme="future"] body { background-image: radial-gradient(ellipse 80% 40% at 50% -5%, rgba(57, 230, 255, 0.22), transparent 70%); }' +
+    ':root[data-theme="future"] body::before { background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(57, 230, 255, 0.2), transparent 70%), var(--bg); }';
+
+  function skinCss(name) {
+    if (!hasLight) return name === "future" ? NEON : DEEP;
     var css = "";
     Array.prototype.forEach.call(document.styleSheets, function (s) {
       var node = s.ownerNode;
-      if (s.disabled || !node || node.id === "fx-emerald" || node.id === "fx-base") return; // never recolour our own picker
+      if (s.disabled || !node || node.id === "fx-skin" || node.id === "fx-base" || (s.href && /future\.css/.test(s.href))) return; // never recolour our own extras
       try { Array.prototype.forEach.call(s.cssRules, function (r) { css += r.cssText + "\n"; }); } catch (e) {} // other sites' fonts can't be read
     });
-    return recolour(css);
+    if (name === "emerald") return recolour(css, swap);
+    return recolour(css.replace(/data-theme="dark"/g, 'data-theme="future"'), neon);
   }
 
-  function wear(on) {
+  var isSkin = function (name) { return name === "emerald" || name === "future"; };
+  var skin = null; // the skin being worn, if any
+
+  function drop() {
     if (sheet) { sheet.remove(); sheet = null; }
-    if (on) {
-      if (hasLight && root.dataset.theme === "dark" && toggle) toggle.click(); // start from the light look
-      sheet = document.createElement("style");
-      sheet.id = "fx-emerald";
-      sheet.textContent = emeraldCss();
-      document.head.appendChild(sheet);
-      root.dataset.theme = "emerald";
+    skin = null;
+  }
+
+  // Emerald starts from the page's light look, Future from its dark one.
+  function wear(name) {
+    var saved = read();
+    drop();
+    var base = name === "emerald" ? "light" : "dark";
+    if (hasLight) {
+      if (root.dataset.theme === "emerald" || root.dataset.theme === "future") root.dataset.theme = root.dataset.was || "light";
+      if ((root.dataset.theme === "dark") !== (base === "dark") && toggle) toggle.click();
     }
+    var css = skinCss(name);
+    root.dataset.was = hasLight ? base : "";
+    sheet = document.createElement("style");
+    sheet.id = "fx-skin";
+    sheet.textContent = css;
+    document.head.appendChild(sheet);
+    skin = name;
+    root.dataset.theme = name;
+    // Pressing the page's button above saved its own value, so put the visitor's choice back.
+    try { if (saved === null) localStorage.removeItem("theme"); else localStorage.setItem("theme", saved); } catch (e) {}
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta && on) meta.content = hasLight ? "#f7efd9" : "#062018";
+    if (meta) meta.content = name === "future" ? "#030712" : hasLight ? "#f7efd9" : "#062018";
     mark();
     window.dispatchEvent(new Event("themechange"));
   }
 
   function choose(name) {
     write(name);
-    if (name === "emerald") return wear(true);
-    var was = sheet;
-    if (was) { was.remove(); sheet = null; }
+    if (isSkin(name)) return wear(name);
+    var had = skin;
+    drop();
     if (!hasLight) { delete root.dataset.theme; mark(); return window.dispatchEvent(new Event("themechange")); }
-    if (was) root.dataset.theme = "light"; // the page's own light theme is underneath
+    if (had) root.dataset.theme = root.dataset.was || "light"; // the page's own theme is underneath
     if ((root.dataset.theme === "dark") !== (name === "dark") && toggle) toggle.click();
     write(name);
     mark();
   }
 
   function mark() {
-    var now = root.dataset.theme === "emerald" ? "emerald" : !hasLight ? "dark" : root.dataset.theme === "dark" ? "dark" : "light";
+    var now = skin || (!hasLight || root.dataset.theme === "dark" ? "dark" : "light");
     Array.prototype.forEach.call(document.querySelectorAll(".fx-dots button"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.t === now)); });
   }
 
@@ -118,12 +148,21 @@
     ":root[data-theme=\"emerald\"] .fx-liquid i:nth-child(1) { background: radial-gradient(circle, #10b981, transparent 70%); }",
     ":root[data-theme=\"emerald\"] .fx-liquid i:nth-child(2) { background: radial-gradient(circle, #e9c46a, transparent 70%); }",
     ":root[data-theme=\"emerald\"] .fx-liquid i:nth-child(3) { background: radial-gradient(circle, #0b5d42, transparent 70%); }",
+    "div.fx-dots button[data-t=\"future\"] { background: linear-gradient(135deg, #39e6ff 45%, #ff3dcb 55%); }",
+    ":root[data-theme=\"future\"] .fx-liquid i:nth-child(1) { background: radial-gradient(circle, #06b6d4, transparent 70%); }",
+    ":root[data-theme=\"future\"] .fx-liquid i:nth-child(2) { background: radial-gradient(circle, #ff3dcb, transparent 70%); }",
+    ":root[data-theme=\"future\"] .fx-liquid i:nth-child(3) { background: radial-gradient(circle, #2563eb, transparent 70%); }",
+    ":root[data-theme=\"future\"] .fx-splash { background: radial-gradient(circle, rgba(57, 230, 255, 0.6), rgba(255, 61, 203, 0.35) 45%, transparent 70%); }",
     "@media (prefers-reduced-motion: reduce) { .liquid i, .fx-liquid i { animation: none !important; } }"
   ].join("\n");
 
   function start() {
     toggle = document.getElementById("themebtn") || document.getElementById("theme");
     hasLight = !!toggle;
+    var extra = document.createElement("link");
+    extra.rel = "stylesheet";
+    extra.href = "/future.css";
+    document.head.appendChild(extra);
     var style = document.createElement("style");
     style.id = "fx-base";
     style.textContent = BASE;
@@ -141,7 +180,7 @@
     dots.className = hasLight ? "fx-dots" : "fx-dots top"; // dark pages have tool bars along the bottom
     dots.setAttribute("role", "group");
     dots.setAttribute("aria-label", "Colour theme");
-    (hasLight ? [["light", "Violet light"], ["dark", "Midnight"], ["emerald", "Emerald and cream"]] : [["dark", "Midnight"], ["emerald", "Deep emerald"]]).forEach(function (t) {
+    (hasLight ? [["future", "Future"], ["light", "Violet light"], ["dark", "Midnight"], ["emerald", "Emerald and cream"]] : [["future", "Future"], ["dark", "Midnight"], ["emerald", "Deep emerald"]]).forEach(function (t) {
       var b = document.createElement("button");
       b.type = "button";
       b.dataset.t = t[0];
@@ -153,10 +192,11 @@
     document.body.appendChild(dots);
     // The page's own light/dark button takes us out of emerald.
     new MutationObserver(function () {
-      if (sheet && root.dataset.theme !== "emerald") { sheet.remove(); sheet = null; }
+      if (skin && root.dataset.theme !== skin) drop();
       mark();
     }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-    if (read() === "emerald") wear(true); else mark();
+    var first = read() || "future"; // new visitors see the Future theme
+    if (isSkin(first)) wear(first); else mark();
 
     // A splash wherever you tap empty space.
     var down = null;
