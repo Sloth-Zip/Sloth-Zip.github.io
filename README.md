@@ -5,10 +5,13 @@
 [![Preview of the portfolio](og.jpg)](https://sloth-zip.github.io/)
 
 ## What's on it
-- Light and dark themes with a liquid blur background
+- Violet, midnight and emerald and cream themes over a liquid blur background
+- A 3D blob you can hover, tap and spin
 - 12 projects with filters, live demos and code links
 - A one-qubit playground you can try on the page
 - [Planner Agent](https://sloth-zip.github.io/planner-agent/), a planner that uses AI tools to manage tasks
 - [Name Art](https://sloth-zip.github.io/name-art/), a rose drawn from my name in many scripts
+
+![tests](https://github.com/Sloth-Zip/Sloth-Zip.github.io/actions/workflows/tests.yml/badge.svg)
 
 Plain HTML, CSS and JavaScript, with Three.js for the 3D background.
