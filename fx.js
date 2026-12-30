@@ -190,6 +190,9 @@
     document.head.appendChild(extra);
     var topo = document.createElement("script");
     topo.src = "/topo.js";
+    var motion = document.createElement("script");
+    motion.src = "/motion.js";
+    document.head.appendChild(motion);
     document.head.appendChild(topo);
     var style = document.createElement("style");
     style.id = "fx-base";
