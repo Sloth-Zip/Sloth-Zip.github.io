@@ -188,6 +188,9 @@
     extra.rel = "stylesheet";
     extra.href = "/future.css";
     document.head.appendChild(extra);
+    var topo = document.createElement("script");
+    topo.src = "/topo.js";
+    document.head.appendChild(topo);
     var style = document.createElement("style");
     style.id = "fx-base";
     style.textContent = BASE;
