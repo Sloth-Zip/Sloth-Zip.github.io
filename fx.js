@@ -192,7 +192,7 @@
     dots.className = hasLight ? "fx-dots" : "fx-dots top"; // dark pages have tool bars along the bottom
     dots.setAttribute("role", "group");
     dots.setAttribute("aria-label", "Colour theme");
-    (hasLight ? [["future", "Future"], ["light", "Violet light"], ["dark", "Midnight"], ["emerald", "Emerald and cream"], ["noir", "Noir"]] : [["future", "Future"], ["dark", "Midnight"], ["emerald", "Deep emerald"], ["noir", "Noir"]]).forEach(function (t) {
+    (hasLight ? [["noir", "Noir"], ["future", "Future"], ["light", "Violet light"], ["dark", "Midnight"], ["emerald", "Emerald and cream"]] : [["noir", "Noir"], ["future", "Future"], ["dark", "Midnight"], ["emerald", "Deep emerald"]]).forEach(function (t) {
       var b = document.createElement("button");
       b.type = "button";
       b.dataset.t = t[0];
@@ -207,7 +207,8 @@
       if (skin && root.dataset.theme !== skin) drop();
       mark();
     }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-    var first = read() || "future"; // new visitors see the Future theme
+    try { if (!localStorage.getItem("theme.noir")) { localStorage.removeItem("theme"); localStorage.setItem("theme.noir", "1"); } } catch (e) {}
+    var first = read() || "noir"; // new visitors see the Noir theme
     if (isSkin(first)) wear(first); else mark();
 
     // A splash wherever you tap empty space.

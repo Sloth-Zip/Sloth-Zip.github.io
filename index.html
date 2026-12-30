@@ -1694,8 +1694,9 @@ body.blob-drag { cursor: grabbing; user-select: none; }
 (function () {
   var d = document.getElementById("theme-dark"), l = document.getElementById("theme-light"), t = "light";
   var em = document.getElementById("theme-emerald"), fu = document.getElementById("theme-future"), no = document.getElementById("theme-noir");
-  t = "future"; // new visitors see the Future theme
-  try { var saved = localStorage.getItem("theme"); if (saved === "dark" || saved === "emerald" || saved === "light" || saved === "noir") t = saved; } catch (e) {}
+  try { if (!localStorage.getItem("theme.noir")) { localStorage.removeItem("theme"); localStorage.setItem("theme.noir", "1"); } } catch (e) {}
+  t = "noir"; // new visitors see the Noir theme
+  try { var saved = localStorage.getItem("theme"); if (saved === "dark" || saved === "emerald" || saved === "light" || saved === "noir" || saved === "future") t = saved; } catch (e) {}
   function use(n) { d.disabled = n !== "dark"; l.disabled = n !== "light"; em.media = n === "emerald" ? "all" : "not all"; fu.media = n === "future" ? "all" : "not all"; no.media = n === "noir" ? "all" : "not all"; document.documentElement.dataset.theme = n; }
   use(t);
   var GREEN = { "#c4a6ff": "#2ec48a", "#ff4fa3": "#d4a93f", "#8b5cf6": "#0f8a5f", "#7c4dea": "#0f7a55", "#d92a82": "#b8860b", "#5a5078": "#3d6152", "rgba(26,18,51,0.35)": "rgba(6,58,40,0.4)", "rgba(26,18,51,0.18)": "rgba(6,58,40,0.2)" };
@@ -1736,11 +1737,11 @@ body.blob-drag { cursor: grabbing; user-select: none; }
 
 <canvas id="gl" aria-hidden="true"></canvas>
 <div class="swatches" role="group" aria-label="Colour theme">
+  <button type="button" data-t="noir" aria-label="Noir theme" title="Noir"></button>
   <button type="button" data-t="future" aria-label="Future theme" title="Future"></button>
   <button type="button" data-t="light" aria-label="Violet light theme" title="Violet"></button>
   <button type="button" data-t="dark" aria-label="Violet dark theme" title="Midnight"></button>
   <button type="button" data-t="emerald" aria-label="Emerald and cream theme" title="Emerald and cream"></button>
-  <button type="button" data-t="noir" aria-label="Noir theme" title="Noir"></button>
 </div>
 <div id="blob" aria-hidden="true"><div class="orbit"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div><div class="core"></div></div>
 <div class="haze" aria-hidden="true"></div>
