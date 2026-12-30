@@ -56,6 +56,14 @@ async function loadList() {
   } catch (e) { say(e.message); return; }
   $("existing").length = 1;
   for (const p of posts) $("existing").add(new Option(p.title, p.slug));
+  $("topics").textContent = "";
+  for (const name of new Set([...posts.map((p) => p.tag), "Life", "Code", "Travel"])) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = name;
+    b.onclick = () => { $("tag").value = name; keepDraft(); };
+    $("topics").append(b);
+  }
 }
 
 // Shrinks a photo before upload, which also removes location details stored inside it.
@@ -94,11 +102,25 @@ function insert(before, after, fallback) {
 document.querySelectorAll("[data-wrap]").forEach((b) => { b.onclick = () => insert(b.dataset.wrap, b.dataset.wrap, "text"); });
 document.querySelectorAll("[data-line]").forEach((b) => { b.onclick = () => insert("\n\n" + b.dataset.line, "\n", "text"); });
 document.querySelector("[data-link]").onclick = () => insert("[", "](https://)", "link text");
-$("photofile").onchange = () => {
-  const file = $("photofile").files[0];
-  $("photofile").value = "";
-  if (file) job("Uploading photo...", async () => { insert("\n\n![", `](${await upload(file)})\n`, "photo"); return "Photo added."; });
+function addPhotos(files) {
+  const images = [...files].filter((file) => file.type.startsWith("image/"));
+  if (!images.length) return false;
+  job(images.length > 1 ? `Uploading ${images.length} photos...` : "Uploading photo...", async () => {
+    for (const file of images) insert("\n\n![", `](${await upload(file)})\n`, "photo");
+    return images.length > 1 ? "Photos added." : "Photo added.";
+  });
+  return true;
+}
+$("photofile").onchange = () => { addPhotos($("photofile").files); $("photofile").value = ""; };
+$("text").onpaste = (e) => { if (addPhotos(e.clipboardData.files)) e.preventDefault(); };
+$("text").ondragover = (e) => e.preventDefault();
+$("text").ondrop = (e) => { if (e.dataTransfer.files.length) { e.preventDefault(); addPhotos(e.dataTransfer.files); } };
+$("peek").onclick = () => {
+  $("preview").hidden = !$("preview").hidden;
+  $("peek").setAttribute("aria-pressed", !$("preview").hidden);
+  preview();
 };
+$("text").onkeydown = (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("publish").click(); } };
 $("coverfile").onchange = () => {
   const file = $("coverfile").files[0];
   $("coverfile").value = "";
@@ -107,15 +129,25 @@ $("coverfile").onchange = () => {
 for (const f of FIELDS) $(f).oninput = () => { if (f === "text") preview(); keepDraft(); };
 $("existing").onchange = () => { location.hash = $("existing").value; open($("existing").value); };
 $("publish").onclick = () => job("Publishing...", async () => {
-  const title = $("title").value.trim(), text = $("text").value.trim();
-  if (!title || !text) throw new Error("Add a title and some text first.");
+  let title = $("title").value.trim(), text = $("text").value.trim();
+  if (!text) throw new Error("Write something first.");
+  if (!title) {
+    const [first, ...rest] = text.split("\n");
+    title = first.replace(/!\[[^\]]*\]\([^)]*\)|[#>*`\[\]]|\(https?:[^)]*\)/g, "").replace(/^[-\s]+/, "").trim();
+    if (title.length > 70) title = title.slice(0, 70).replace(/\s+\S*$/, "") + "...";
+    else if (rest.join("").trim() && title) text = rest.join("\n").trim(); // the line moves up to be the title
+    title = title || "Photos, " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+  }
   const slug = editing || Blog.slugify(title) || "post-" + Date.now().toString(36);
-  const post = { slug, title, date: $("date").value || today(), tag: $("tag").value.trim() || "Notes", summary: $("summary").value.trim() || text.replace(/[#>*`\[\]!]|\(.*?\)/g, "").replace(/\s+/g, " ").trim().slice(0, 120) };
-  if (cover) post.cover = cover;
+  const post = { slug, title, date: $("date").value || today(), tag: $("tag").value.trim() || "Notes", summary: $("summary").value.trim() || text.replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/[#>*`\[\]]|\(https?:[^)]*\)/g, "").replace(/\s+/g, " ").trim().slice(0, 120) };
+  const picture = cover || (/!\[[^\]]*\]\((images\/[^)\s]+)\)/.exec(text) || [])[1];
+  if (picture) post.cover = picture;
   if ($("pinned").checked) post.pinned = true;
   await github().publish(post, text + "\n", !!editing);
   if (!editing) put("localStorage", "blog.draft", null);
   await loadList();
+  $("title").value = title;
+  $("text").value = text;
   editing = slug;
   $("existing").value = slug;
   $("delete").hidden = false;

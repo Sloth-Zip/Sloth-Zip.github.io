@@ -62,3 +62,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 @media (prefers-reduced-motion: reduce) { a.post { animation: none; } }
 :root[data-theme="future"] a.post, :root[data-theme="future"] #toc { border-radius: 4px 22px 4px 22px; }
 :root[data-theme="future"] a.post:hover { box-shadow: 0 0 28px rgba(110, 240, 255, 0.35); }
+#text { width: 100%; min-height: 300px; resize: vertical; font: 1.05rem/1.7 Inter, system-ui, sans-serif; }
+#preview { margin-top: 12px; }
+#title, #tag { width: 100%; }
