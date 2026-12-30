@@ -144,6 +144,7 @@
     "@keyframes fx-splash { from { transform: scale(0.2) rotate(0); opacity: 1; } to { transform: scale(2.3) rotate(140deg); opacity: 0; } }",
     ".fx-dots { position: fixed; left: max(10px, env(safe-area-inset-left, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 60; display: flex; gap: 2px; padding: 4px; border-radius: 999px; border: 1px solid rgba(128, 128, 128, 0.35); background: rgba(128, 128, 128, 0.18); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }",
     ".fx-dots button { all: unset; box-sizing: border-box; width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }",
+    ".fx-dots:not(.open) button:not([aria-pressed=\"true\"]) { display: none; }",
     ".fx-dots button[aria-pressed=\"true\"] { border-color: #888; box-shadow: 0 0 0 2px #fff inset; }",
     ".fx-dots button:focus-visible { outline: 3px solid #888; }",
     "div.fx-dots button[data-t=\"light\"] { background: linear-gradient(135deg, #f5f1ff 45%, #7a4dff 55%); }",
@@ -163,10 +164,22 @@
     "div.fx-dots button[data-t=\"noir\"] { background: linear-gradient(135deg, #f2f2f2 30%, #0a0a0a 50%, #0a0a0a 72%, #a3121f 74%); }",
     ":root[data-theme=\"noir\"] :is(.liquid, .fx-liquid, .blobs) i { filter: blur(60px) grayscale(1); opacity: 0.22; }",
     ":root[data-theme=\"noir\"] .cover { filter: grayscale(1) contrast(1.15); }",
+    ":root[data-theme=\"noir\"] .cover:not(.photo) { filter: none; background-image: radial-gradient(circle at 85% 15%, rgba(163, 18, 31, 0.65), transparent 60%), repeating-linear-gradient(115deg, transparent 0 22px, rgba(255, 255, 255, 0.05) 22px 23px), linear-gradient(135deg, #222, #0a0a0a) !important; }",
     ":root[data-theme=\"noir\"] img:not(article img) { filter: grayscale(1) contrast(1.08); }",
     ":root[data-theme=\"noir\"] .fx-splash { background: radial-gradient(circle, rgba(255, 255, 255, 0.5), rgba(163, 18, 31, 0.35) 45%, transparent 70%); }",
     "@media (prefers-reduced-motion: reduce) { .liquid i, .fx-liquid i { animation: none !important; } }"
   ].join("\n");
+
+  // Only the current colour shows. Tapping it opens the rest.
+  function fold(box) {
+    var set = function (open) { box.classList.toggle("open", open); };
+    box.addEventListener("click", function (e) {
+      if (!e.target.closest("button")) return;
+      if (!box.classList.contains("open")) { e.stopImmediatePropagation(); e.preventDefault(); set(true); } else set(false);
+    }, true);
+    document.addEventListener("click", function (e) { if (!box.contains(e.target)) set(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
+  }
 
   function start() {
     toggle = document.getElementById("themebtn") || document.getElementById("theme");
@@ -202,6 +215,7 @@
       dots.appendChild(b);
     });
     document.body.appendChild(dots);
+    fold(dots);
     // The page's own light/dark button takes us out of emerald.
     new MutationObserver(function () {
       if (skin && root.dataset.theme !== skin) drop();
