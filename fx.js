@@ -37,6 +37,13 @@
     if (h >= 290) return toRgb(315, 1, Math.min(Math.max(l, 0.5), 0.74));
     return toRgb(188, 1, l > 0.86 ? l : Math.min(Math.max(l, 0.45), 0.72));
   }
+  // Noir: black, white and silver, with pinks turned a deep red.
+  function mono(r, g, b) {
+    var c = toHsl(r, g, b), h = c[0], s = c[1], l = c[2];
+    if (s < 0.06) return null;
+    if ((h >= 290 || h < 20) && l < 0.85) return toRgb(355, 0.72, Math.min(Math.max(l, 0.42), 0.6));
+    return toRgb(0, 0, l);
+  }
   function recolour(css, map) {
     return css.replace(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b(?![-\w])/g, function (all, x) {
       if (x.length === 3) x = x.replace(/./g, "$&$&");
@@ -57,7 +64,7 @@
     ':root[data-theme="future"] body::before { background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(57, 230, 255, 0.2), transparent 70%), var(--bg); }';
 
   function skinCss(name) {
-    if (!hasLight) return name === "future" ? NEON : DEEP;
+    if (!hasLight && name !== "noir") return name === "future" ? NEON : DEEP;
     var css = "";
     Array.prototype.forEach.call(document.styleSheets, function (s) {
       var node = s.ownerNode;
@@ -65,10 +72,10 @@
       try { Array.prototype.forEach.call(s.cssRules, function (r) { css += r.cssText + "\n"; }); } catch (e) {} // other sites' fonts can't be read
     });
     if (name === "emerald") return recolour(css, swap);
-    return recolour(css.replace(/data-theme="dark"/g, 'data-theme="future"'), neon);
+    return recolour(css.replace(/data-theme="dark"/g, 'data-theme="' + name + '"'), name === "noir" ? mono : neon);
   }
 
-  var isSkin = function (name) { return name === "emerald" || name === "future"; };
+  var isSkin = function (name) { return name === "emerald" || name === "future" || name === "noir"; };
   var skin = null; // the skin being worn, if any
 
   function drop() {
@@ -82,7 +89,7 @@
     drop();
     var base = name === "emerald" ? "light" : "dark";
     if (hasLight) {
-      if (root.dataset.theme === "emerald" || root.dataset.theme === "future") root.dataset.theme = root.dataset.was || "light";
+      if (isSkin(root.dataset.theme)) root.dataset.theme = root.dataset.was || "light";
       if ((root.dataset.theme === "dark") !== (base === "dark") && toggle) toggle.click();
     }
     var css = skinCss(name);
@@ -96,7 +103,7 @@
     // Pressing the page's button above saved its own value, so put the visitor's choice back.
     try { if (saved === null) localStorage.removeItem("theme"); else localStorage.setItem("theme", saved); } catch (e) {}
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = name === "future" ? "#030712" : hasLight ? "#f7efd9" : "#062018";
+    if (meta) meta.content = name === "noir" ? "#050505" : name === "future" ? "#030712" : hasLight ? "#f7efd9" : "#062018";
     mark();
     window.dispatchEvent(new Event("themechange"));
   }
@@ -153,6 +160,11 @@
     ":root[data-theme=\"future\"] .fx-liquid i:nth-child(2) { background: radial-gradient(circle, #ff3dcb, transparent 70%); }",
     ":root[data-theme=\"future\"] .fx-liquid i:nth-child(3) { background: radial-gradient(circle, #2563eb, transparent 70%); }",
     ":root[data-theme=\"future\"] .fx-splash { background: radial-gradient(circle, rgba(57, 230, 255, 0.6), rgba(255, 61, 203, 0.35) 45%, transparent 70%); }",
+    "div.fx-dots button[data-t=\"noir\"] { background: linear-gradient(135deg, #f2f2f2 30%, #0a0a0a 50%, #0a0a0a 72%, #a3121f 74%); }",
+    ":root[data-theme=\"noir\"] :is(.liquid, .fx-liquid, .blobs) i { filter: blur(60px) grayscale(1); opacity: 0.22; }",
+    ":root[data-theme=\"noir\"] .cover { filter: grayscale(1) contrast(1.15); }",
+    ":root[data-theme=\"noir\"] img:not(article img) { filter: grayscale(1) contrast(1.08); }",
+    ":root[data-theme=\"noir\"] .fx-splash { background: radial-gradient(circle, rgba(255, 255, 255, 0.5), rgba(163, 18, 31, 0.35) 45%, transparent 70%); }",
     "@media (prefers-reduced-motion: reduce) { .liquid i, .fx-liquid i { animation: none !important; } }"
   ].join("\n");
 
@@ -180,7 +192,7 @@
     dots.className = hasLight ? "fx-dots" : "fx-dots top"; // dark pages have tool bars along the bottom
     dots.setAttribute("role", "group");
     dots.setAttribute("aria-label", "Colour theme");
-    (hasLight ? [["future", "Future"], ["light", "Violet light"], ["dark", "Midnight"], ["emerald", "Emerald and cream"]] : [["future", "Future"], ["dark", "Midnight"], ["emerald", "Deep emerald"]]).forEach(function (t) {
+    (hasLight ? [["future", "Future"], ["light", "Violet light"], ["dark", "Midnight"], ["emerald", "Emerald and cream"], ["noir", "Noir"]] : [["future", "Future"], ["dark", "Midnight"], ["emerald", "Deep emerald"], ["noir", "Noir"]]).forEach(function (t) {
       var b = document.createElement("button");
       b.type = "button";
       b.dataset.t = t[0];
