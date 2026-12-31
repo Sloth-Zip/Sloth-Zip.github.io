@@ -144,7 +144,7 @@ const ctx = canvas.getContext("2d");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const HINT = "Drag to turn it in 3D. Tap to scatter the letters.";
 let dots = [], mode = "float", trails = false;
-let pointer = null, yaw = 0, pitch = 0;
+let pointer = null, yaw = 0, pitch = 0, zoom = 1;
 
 // Turn any picture into letters: one per grid square, bright squares come forward.
 function build(source) {
@@ -183,7 +183,7 @@ function build(source) {
 // Drawing text is slow, so each letter is drawn once onto a sheet and then copied from it every frame.
 const sheet = document.createElement("canvas");
 const sheetCtx = sheet.getContext("2d");
-const CW = 32, CH = 24, RES = 1.25, COLS = 64;
+const CW = 32, CH = 24, RES = 2, COLS = 64;
 function stamp() {
   const cells = new Map();
   for (const d of dots) {
@@ -505,7 +505,7 @@ function paint() {
     const z1 = d.z * cy - d.x * sy;
     const y = d.y * cp - z1 * sp;
     const z = d.y * sp + z1 * cp;
-    d.ss = 1600 / Math.max(400, 1600 - z);
+    d.ss = 1600 / Math.max(400, 1600 - z) * zoom;
     d.sx = SIZE / 2 + x * d.ss;
     d.sy = SIZE / 2 + y * d.ss;
     layers[Math.max(0, Math.min(47, Math.floor((z + 480) / 20)))].push(d);
@@ -686,6 +686,8 @@ setMode("float");
 setShape("Rose");
 if (!calm) requestAnimationFrame(frame);
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="real.js"></script>
 <script src="/fx.js" defer></script>
 </body>
 </html>
