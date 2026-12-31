@@ -71,7 +71,7 @@
   var last = 0;
   function frame(t) {
     requestAnimationFrame(frame);
-    if (document.hidden || t - last < 15) return; // up to 60 frames a second, so the lines glide
+    if (document.hidden || t - last < 30) return; // about 30 frames a second: smooth without straining phones
     last = t;
     mouse.lift += (mouse.target - mouse.lift) * 0.12 || 0;
     ripples = ripples.filter(function (r) { return t - r.t < 1400; });

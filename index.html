@@ -1811,7 +1811,7 @@ body.blob-drag { cursor: grabbing; user-select: none; }
       .me-line.lit span { opacity: .16; }
       .me-line.lit span.on { opacity: 1; }
       .me-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; perspective: 1100px; }
-      .me-card { position: relative; padding: 22px; border-radius: 22px; border: 1px solid var(--line); background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); min-height: 210px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; transition: transform .25s ease-out, border-color .25s; transform-style: preserve-3d; }
+      .me-card { position: relative; padding: 22px; border-radius: 22px; border: 1px solid var(--line); background: var(--glass); min-height: 210px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; transition: transform .25s ease-out, border-color .25s; transform-style: preserve-3d; }
       .me-card:hover { border-color: var(--ink); }
       .me-card h3 { margin: 0; font-size: 1rem; font-weight: 500; opacity: .75; }
       .me-card b { display: block; font-family: var(--f-display); font-weight: 400; font-size: clamp(2.4rem, 4.4vw, 3.6rem); line-height: 1; }
@@ -1923,7 +1923,7 @@ body.blob-drag { cursor: grabbing; user-select: none; }
 
 <style>
 /* Qubit and contact panels: clean glass cards, no desktop-window look */
-#playground .win, #contact .win { border: 1px solid var(--line); border-radius: 28px; background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 30px 80px rgba(0, 0, 0, .28); overflow: hidden; }
+#playground .win, #contact .win { border: 1px solid var(--line); border-radius: 28px; background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 30px 80px rgba(0, 0, 0, .28); overflow: hidden; }
 #playground .win > .body { padding: clamp(20px, 4vw, 44px); }
 #contact .win > .body { padding: clamp(24px, 6vw, 72px) clamp(18px, 5vw, 56px); text-align: center; }
 #contact h2 { max-width: none; width: 100%; text-align: center; margin-inline: auto; font-size: clamp(2.2rem, 7vw, 5rem); line-height: 1.04; letter-spacing: -.03em; margin: 0 0 32px; text-wrap: balance; }
