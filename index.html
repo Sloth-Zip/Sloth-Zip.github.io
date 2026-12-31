@@ -1978,8 +1978,8 @@ body.blob-drag { cursor: grabbing; user-select: none; }
           <div class="chip" style="--i:4" role="listitem"><i>Data</i>SQL</div>
           <div class="chip" style="--i:5" role="listitem"><i>People</i>Human Resources</div>
           <div class="chip" style="--i:6" role="listitem"><i>Growth</i>Marketing</div>
-          <div class="chip" style="--i:6" role="listitem"><i>People</i>Sales</div>
-          <div class="chip" style="--i:7" role="listitem"><i>Make</i>3D &amp; Design</div>
+          <div class="chip" style="--i:7" role="listitem"><i>People</i>Sales</div>
+          <div class="chip" style="--i:8" role="listitem"><i>Make</i>3D &amp; Design</div>
         </div>
       </div>
     </div>
@@ -2472,6 +2472,9 @@ body.blob-drag { cursor: grabbing; user-select: none; }
 </script>
 <style>
 /* Less, better: one calm pass over the whole page */
+/* Skills ring: nine cards, 40 degrees apart, with room between them */
+.stage .ring .chip { transform: rotateY(calc(var(--i) * 40deg)) translateZ(var(--r)); }
+.stage { --r: clamp(160px, 32vw, 290px) !important; }
 #work .tile > .bar { display: none !important; }
 .head small { display: none !important; }
 .head h2 { font-size: clamp(2rem, 5.5vw, 3.6rem) !important; letter-spacing: -.02em; line-height: 1.08; }
