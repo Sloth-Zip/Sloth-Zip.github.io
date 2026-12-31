@@ -1805,28 +1805,53 @@ body.blob-drag { cursor: grabbing; user-select: none; }
   </section>
 
   <section id="about">
+    <style>
+      .me-line { font-family: var(--f-display); font-size: clamp(1.9rem, 4.6vw, 3.6rem); line-height: 1.18; letter-spacing: -0.02em; margin: 0 0 34px; max-width: 20em; text-wrap: balance; text-shadow: 0 0 18px var(--bg), 0 0 6px var(--bg); }
+      .me-line span { transition: opacity .35s; }
+      .me-line.lit span { opacity: .16; }
+      .me-line.lit span.on { opacity: 1; }
+      .me-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; perspective: 1100px; }
+      .me-card { position: relative; padding: 22px; border-radius: 22px; border: 1px solid var(--line); background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); min-height: 210px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; transition: transform .25s ease-out, border-color .25s; transform-style: preserve-3d; }
+      .me-card:hover { border-color: var(--ink); }
+      .me-card h3 { margin: 0; font-size: 1rem; font-weight: 500; opacity: .75; }
+      .me-card b { display: block; font-family: var(--f-display); font-weight: 400; font-size: clamp(2.4rem, 4.4vw, 3.6rem); line-height: 1; }
+      .me-card p { margin: 8px 0 0; font-size: .95rem; line-height: 1.55; }
+      @media (max-width: 900px) { .me-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @media (max-width: 480px) { .me-grid { grid-template-columns: 1fr; } .me-card { min-height: 0; } }
+    </style>
     <div class="wrap">
       <div class="head"><small>Hello</small><h2>About me</h2></div>
-      <div class="about">
-        <div class="win">
-          <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>about_me.exe</span></div>
-          <div class="body">
-            <p>Hi, I'm Amaan, a first-year computer engineering student building my first projects. I like turning ideas into small tools that work and look good: simulators, visualizers, games and databases.</p>
-            <p>I'm also learning Human Resources and Marketing, and I've worked in sales at hashforgamers, so I enjoy the people side of tech as much as the code.</p>
-          </div>
-        </div>
-        <div class="win">
-          <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>info.txt</span></div>
-          <div class="body">
-            <ul class="facts">
-              <li><span>Studying</span><b>Computer Engineering</b></li>
-              <li><span>Code</span><b>C, C++, JavaScript, HTML, SQL</b></li>
-              <li><span>GitHub</span><b>Sloth-Zip</b></li>
-            </ul>
-          </div>
-        </div>
+      <p class="me-line">Hi, I'm Amaan. I turn ideas into small tools that work and look good, and I enjoy the people side of tech as much as the code.</p>
+      <div class="me-grid">
+        <div class="me-card"><h3>Graduating</h3><div><b>2030</b><p>Computer engineering at BR Harne College of Engineering. First year now.</p></div></div>
+        <div class="me-card"><h3>Building</h3><div><b>C++</b><p>Also C, JavaScript, HTML and SQL: simulators, visualizers, games and databases.</p></div></div>
+        <div class="me-card"><h3>Sales</h3><div><b>4</b><p>Cafe branches I signed up to hashforgamers: 3 of Octane and 1 of Homies.</p></div></div>
+        <div class="me-card"><h3>Learning</h3><div><b>HR</b><p>Human Resources and Marketing, alongside engineering.</p></div></div>
       </div>
     </div>
+    <script>
+    (function () {
+      var line = document.querySelector(".me-line");
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      line.innerHTML = line.textContent.split(" ").map(function (w) { return "<span>" + w + "</span>"; }).join(" ");
+      var words = line.querySelectorAll("span"), queued = false;
+      line.classList.add("lit");
+      function light() {
+        queued = false;
+        var p = (innerHeight * 0.9 - line.getBoundingClientRect().top) / (innerHeight * 0.5);
+        words.forEach(function (w, i) { w.classList.toggle("on", i < p * words.length); });
+      }
+      addEventListener("scroll", function () { if (!queued) { queued = true; requestAnimationFrame(light); } }, { passive: true });
+      light();
+      if (matchMedia("(hover: hover)").matches) document.querySelectorAll(".me-card").forEach(function (c) {
+        c.addEventListener("pointermove", function (e) {
+          var r = c.getBoundingClientRect();
+          c.style.transform = "rotateY(" + ((e.clientX - r.left) / r.width - 0.5) * 14 + "deg) rotateX(" + (0.5 - (e.clientY - r.top) / r.height) * 12 + "deg) translateY(-4px)";
+        });
+        c.addEventListener("pointerleave", function () { c.style.transform = ""; });
+      });
+    })();
+    </script>
   </section>
 
   <section id="work">
