@@ -71,7 +71,7 @@
   var last = 0;
   function frame(t) {
     requestAnimationFrame(frame);
-    if (document.hidden || t - last < 40) return; // about 25 frames a second is plenty for slow lines
+    if (document.hidden || t - last < 80) return; // about 12 frames a second is plenty for slow lines
     last = t;
     mouse.lift += (mouse.target - mouse.lift) * 0.12 || 0;
     ripples = ripples.filter(function (r) { return t - r.t < 1400; });

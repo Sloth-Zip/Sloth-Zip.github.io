@@ -2415,7 +2415,7 @@ body.blob-drag { cursor: grabbing; user-select: none; }
   function loop(t) {
     if (!running) return;
     skip = !skip;
-    if (!(small && skip && !grab && punch < 0.05)) draw(t); // half the work on phones while idle
+    if (!(skip && !grab && !over && punch < 0.05)) draw(t); // half the work while nobody is touching it
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
