@@ -7,7 +7,7 @@
   var canvas = document.createElement("canvas"), g = canvas.getContext("2d");
   canvas.id = "topo";
   canvas.setAttribute("aria-hidden", "true");
-  canvas.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none";
+  canvas.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;margin:0;padding:0;max-width:none;max-height:none;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;background:transparent;cursor:auto;touch-action:auto";
   var CELL = 11, LEVELS = 11, w, h, cols, rows, field;
   var mouse = { x: -999, y: -999, lift: 0 }, ripples = [];
   var INK = {

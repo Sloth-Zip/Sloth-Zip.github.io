@@ -49,8 +49,8 @@ h1 {
 }
 .lede { margin: 18px auto 0; max-width: 34rem; font-size: clamp(1.05rem, 2.6vw, 1.45rem); color: var(--mute); text-wrap: balance; }
 figure { margin: 0; }
-canvas {
-  display: block; width: 100%; max-width: 46rem; margin: 0 auto; aspect-ratio: 1; touch-action: pan-y; cursor: crosshair;
+#art {
+  display: block; width: 100%; max-width: min(46rem, max(20rem, 82vh)); margin: 0 auto; aspect-ratio: 1; touch-action: pan-y; cursor: crosshair;
   border-radius: 28px; background: #000; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 120px rgba(191, 90, 242, 0.14);
 }
 figcaption { margin: 14px auto 0; max-width: 34rem; text-align: center; font-size: 0.9rem; color: var(--mute); }
@@ -81,7 +81,7 @@ label.primary:hover { background: #0077ed; }
 input[type="file"] { position: absolute; opacity: 0; width: 1px; height: 1px; }
 button:focus-visible, label:focus-within, a:focus-visible { outline: 2px solid var(--blue-hi); outline-offset: 3px; }
 .privacy { margin: 26px 0 0; text-align: center; font-size: 0.82rem; color: var(--mute); }
-@media (max-width: 560px) { canvas { border-radius: 20px; } }
+@media (max-width: 560px) { #art { border-radius: 20px; } }
 @media (prefers-reduced-motion: reduce) { button, label.btn { transition: none; } button:active, label.btn:active { transform: none; } }
 </style>
 </head>

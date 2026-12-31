@@ -6,7 +6,7 @@
   var view, renderer, scene, camera, holder, flap = [], onScreen = true;
 
   var css = document.createElement("style");
-  css.textContent = "#real{display:block;width:100%;max-width:46rem;margin:0 auto;aspect-ratio:1;border-radius:28px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6);background:radial-gradient(circle at 50% 42%,#2a2a30,#050506 72%);touch-action:none;cursor:grab}#art{touch-action:none}.looks{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}.looks button{min-width:44px}.looks button[aria-pressed=true]{background:#fff;color:#000}";
+  css.textContent = "#real{display:block;width:100%;max-width:min(46rem,max(20rem,82vh));margin:0 auto;aspect-ratio:1;border-radius:28px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6);background:radial-gradient(circle at 50% 42%,#2a2a30,#050506 72%);touch-action:none;cursor:grab}#art{touch-action:none}.looks{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}.looks button{min-width:44px}.looks button[aria-pressed=true]{background:#fff;color:#000}";
   document.head.appendChild(css);
   var bar = document.createElement("div"); bar.className = "looks";
   function btn(text, label, fn) {
