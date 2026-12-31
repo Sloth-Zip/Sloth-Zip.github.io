@@ -2358,6 +2358,7 @@ body.blob-drag { cursor: grabbing; user-select: none; }
   /* Touching the blob: hover makes it swell, a tap splashes it, a drag spins it. */
   var hover = 0, over = false, punch = 0, wobble = 0, spinX = 0, spinY = 0, velX = 0, velY = 0, hueKick = 0, hueNow = 0, grab = null, last = 0;
   function onBlob(e) {
+    if (window.scrollY > window.innerHeight * 0.55) return false;
     var v = group.position.clone().project(camera);
     var radius = 1.55 * gs * 1.15 / (2 * 9 * Math.tan(20 * Math.PI / 180)) * H;
     if (Math.hypot(e.clientX - (v.x + 1) / 2 * W, e.clientY - (1 - v.y) / 2 * H) > radius) return false;
@@ -2422,7 +2423,7 @@ body.blob-drag { cursor: grabbing; user-select: none; }
   function loop(t) {
     if (!running) return;
     skip = !skip;
-    if (!(skip && !grab && !over && punch < 0.05)) draw(t); // half the work while nobody is touching it
+    if (!(skip && !grab && !over && punch < 0.05) && window.scrollY < window.innerHeight * 1.1) draw(t); // half the work when idle, none once scrolled past the opening screen
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
@@ -2467,6 +2468,21 @@ body.blob-drag { cursor: grabbing; user-select: none; }
   function mark() { dots.forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.t === document.documentElement.dataset.theme)); }); }
   dots.forEach(function (x) { x.addEventListener("click", function () { window.__setTheme(x.dataset.t); }); });
   window.addEventListener("themechange", mark); mark();
+})();
+</script>
+<style>
+/* Less, better: one calm pass over the whole page */
+#work .tile > .bar { display: none !important; }
+.head small { display: none !important; }
+.head h2 { font-size: clamp(2rem, 5.5vw, 3.6rem) !important; letter-spacing: -.02em; line-height: 1.08; }
+.liquid i { animation: none !important; }
+#gl { transition: opacity .5s, visibility .5s; }
+body.past-hero #gl { opacity: 0 !important; visibility: hidden; }
+</style>
+<script>
+(function () {
+  var set = function () { document.body.classList.toggle("past-hero", scrollY > innerHeight * 0.55); };
+  addEventListener("scroll", set, { passive: true }); set();
 })();
 </script>
 <script src="/topo.js" defer></script>
