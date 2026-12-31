@@ -1728,7 +1728,6 @@ body.blob-drag { cursor: grabbing; user-select: none; }
 <div class="liquid" aria-hidden="true"><i></i><i></i><i></i><i class="follow"></i></div>
 <a class="skip" href="#about">Skip to content</a>
 <div class="prog" aria-hidden="true"></div>
-<canvas id="trail" aria-hidden="true"></canvas>
 <nav aria-label="Main">
   <div class="pill">
     <a class="mark" href="#top">AN</a>
@@ -1766,9 +1765,6 @@ body.blob-drag { cursor: grabbing; user-select: none; }
 
 <main id="top">
   <header class="hero">
-    <svg class="spark s1" aria-hidden="true"><use href="#star"/></svg>
-    <svg class="spark s2" aria-hidden="true"><use href="#star"/></svg>
-    <svg class="spark s3" aria-hidden="true"><use href="#star"/></svg>
     <div class="wrap">
       <div class="eyebrow">Personal site &middot; 2026</div>
       <h1>Amaan<br>Naik</h1>
@@ -2199,29 +2195,6 @@ body.blob-drag { cursor: grabbing; user-select: none; }
     if (e.key === "/" && !e.metaKey && !e.ctrlKey && tag !== "INPUT" && tag !== "TEXTAREA") { e.preventDefault(); open(); }
   });
 
-  /* Sparkle trail */
-  if (!reduce && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    var cv = document.getElementById("trail"), cx = cv.getContext("2d"), parts = [], running = false, W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var COL = ["#c4a6ff", "#8b5cf6", "#ff4fa3", "#ffffff"];
-    function size() { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-    size(); addEventListener("resize", size);
-    var lx = -99, ly = -99;
-    addEventListener("pointermove", function (e) {
-      var dx = e.clientX - lx, dy = e.clientY - ly;
-      if (dx * dx + dy * dy < 400) return;
-      lx = e.clientX; ly = e.clientY;
-      if (parts.length < 60) parts.push({ x: lx, y: ly, vx: (Math.random() - 0.5) * 0.8, vy: Math.random() * 0.8 + 0.2, r: 3 + Math.random() * 5, life: 1, c: __c(COL[(Math.random() * COL.length) | 0]) });
-      if (!running) { running = true; requestAnimationFrame(loop); }
-    });
-    function star(x, y, r) { cx.beginPath(); cx.moveTo(x, y - r); cx.quadraticCurveTo(x, y, x + r, y); cx.quadraticCurveTo(x, y, x, y + r); cx.quadraticCurveTo(x, y, x - r, y); cx.quadraticCurveTo(x, y, x, y - r); cx.fill(); }
-    function loop() {
-      cx.clearRect(0, 0, W, H);
-      parts = parts.filter(function (p) { return p.life > 0; });
-      parts.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.life -= 0.022; cx.globalAlpha = Math.max(0, p.life); cx.fillStyle = p.c; cx.shadowColor = p.c; cx.shadowBlur = 10; star(p.x, p.y, p.r * (0.5 + p.life * 0.6)); });
-      cx.globalAlpha = 1; cx.shadowBlur = 0;
-      if (parts.length) requestAnimationFrame(loop); else { running = false; cx.clearRect(0, 0, W, H); }
-    }
-  }
 })();
 </script>
 
@@ -2336,6 +2309,7 @@ body.blob-drag { cursor: grabbing; user-select: none; }
     scene.add(pts); return pts;
   }
   var dustA = dust(0xc4a6ff, 220, 0.4), dustB = dust(0xff4fa3, 140, 0.34);
+  dustA.visible = dustB.visible = false;
 
   var key = new THREE.DirectionalLight(0xffffff, 0.6); key.position.set(4, 5, 6); scene.add(key);
 
