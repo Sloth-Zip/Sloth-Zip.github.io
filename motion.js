@@ -1,17 +1,11 @@
-/* Film grain over every page, plus a soft swoosh when you move between pages (mute button, bottom left). */
+/* A soft swoosh when you move between pages (mute button, bottom left). */
 (function () {
   if (window.__motion) return; window.__motion = true;
-  var still = matchMedia("(prefers-reduced-motion: reduce)").matches, muted = false, ac;
+  var muted = false, ac;
   try { muted = localStorage.getItem("sound") === "off"; } catch (e) {}
 
-  var c = document.createElement("canvas"); c.width = c.height = 160;
-  var g = c.getContext("2d"), img = g.createImageData(160, 160);
-  for (var i = 0; i < img.data.length; i += 4) { var v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
-  g.putImageData(img, 0, 0);
   var css = document.createElement("style");
   css.textContent =
-    ".grain{position:fixed;inset:-80px;z-index:2147483000;pointer-events:none;opacity:.07;background:url(" + c.toDataURL() + ")}" +
-    (still ? "" : ".grain{animation:grain .6s steps(4) infinite}@keyframes grain{25%{transform:translate(31px,-47px)}50%{transform:translate(-53px,19px)}75%{transform:translate(43px,37px)}}") +
     ".soundbtn{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:60;width:40px;height:40px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:rgba(20,20,20,.75);color:#fff;font:18px sans-serif;cursor:pointer}";
   document.head.appendChild(css);
 
@@ -29,14 +23,13 @@
   }
 
   function start() {
-    var grain = document.createElement("div"); grain.className = "grain"; grain.setAttribute("aria-hidden", "true");
     var b = document.createElement("button"); b.type = "button"; b.className = "soundbtn";
     function paint() { b.textContent = muted ? "\uD83D\uDD07" : "\uD83D\uDD0A"; b.setAttribute("aria-label", muted ? "Turn page sound on" : "Turn page sound off"); }
     b.addEventListener("click", function () {
       muted = !muted; try { localStorage.setItem("sound", muted ? "off" : "on"); } catch (e) {}
       paint(); swoosh();
     });
-    paint(); document.body.appendChild(grain); document.body.appendChild(b);
+    paint(); document.body.appendChild(b);
   }
   if (document.body) start(); else addEventListener("DOMContentLoaded", start);
 

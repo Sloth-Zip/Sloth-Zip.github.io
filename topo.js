@@ -8,7 +8,7 @@
   canvas.id = "topo";
   canvas.setAttribute("aria-hidden", "true");
   canvas.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none";
-  var CELL = 16, LEVELS = 11, w, h, cols, rows, field;
+  var CELL = 11, LEVELS = 11, w, h, cols, rows, field;
   var mouse = { x: -999, y: -999, lift: 0 }, ripples = [];
   var INK = {
     noir: ["255,255,255", "214,40,57"], future: ["57,230,255", "255,61,203"], dark: ["196,166,255", "255,79,163"],

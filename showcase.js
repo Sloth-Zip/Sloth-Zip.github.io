@@ -13,6 +13,8 @@
     "#work .grid.deck .deckname{position:absolute;top:0;left:0;right:0;text-align:center;font-family:inherit;font-weight:700;letter-spacing:-.05em;line-height:1;white-space:nowrap;color:transparent;background:linear-gradient(180deg,var(--ink) 20%,transparent 95%);-webkit-background-clip:text;background-clip:text;opacity:.5;pointer-events:none}" +
     "#work .grid.deck .deckfloor{position:absolute;left:-30%;right:-30%;bottom:-40px;height:230px;transform:rotateX(74deg);transform-origin:bottom;pointer-events:none;background:radial-gradient(closest-side,rgba(229,72,90,.28),transparent),repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 64px),repeating-linear-gradient(0deg,var(--line) 0 1px,transparent 1px 46px);-webkit-mask:radial-gradient(closest-side,#000,transparent);mask:radial-gradient(closest-side,#000,transparent)}" +
     ".deckname,.deckfloor{display:none}#work .grid.deck>.deckname,#work .grid.deck>.deckfloor{display:block}" +
+    "#work .grid.deck .tile,#work .grid.deck .tile .body{transform-style:flat}#work .grid.deck .tile .body{transform:none}" +
+    "#work .grid.deck .tile.front{background-color:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}" +
     ".deckbar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:14px}" +
     ".deckbar span{min-width:5ch;text-align:center;font-variant-numeric:tabular-nums}";
   document.head.appendChild(css);
@@ -68,7 +70,7 @@
     list.forEach(function (c) { tall = Math.max(tall, c.offsetHeight); });
     list.forEach(function (c, i) {
       var d = i - pos, a = Math.abs(d), side = d > 0 ? 1 : d < 0 ? -1 : 0;
-      c.style.transform = "translateX(-50%) translateX(" + (d * 58) + "%) translateZ(" + (-a * 240) + "px) rotateY(" + (-side * 36) + "deg)";
+      c.style.transform = a ? "translateX(-50%) translateX(" + (d * 58) + "%) translateZ(" + (-a * 240) + "px) rotateY(" + (-side * 36) + "deg)" : "translateX(-50%)";
       c.style.opacity = a > 2 ? "0" : String(1 - a * 0.3);
       c.style.filter = a ? "brightness(.6)" : "none";
       c.style.zIndex = String(100 - a);
