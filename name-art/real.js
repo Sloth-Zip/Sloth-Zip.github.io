@@ -14,7 +14,7 @@
     if (label) b.setAttribute("aria-label", label);
     b.onclick = fn; bar.appendChild(b); return b;
   }
-  var bText = btn("Words", "", function () { letters = true; look(true); }), bReal = btn("Plain", "", function () { letters = false; look(true); });
+  var bArt = btn("Scramble art", "", function () { look(false); }), bText = btn("Word sculpture", "", function () { letters = true; look(true); }), bReal = btn("Plain", "", function () { letters = false; look(true); });
   btn("\u2212", "Zoom out", function () { zoomBy(1 / 1.3); });
   btn("+", "Zoom in", function () { zoomBy(1.3); });
   btn("Reset", "Reset the view", function () { dist = 9; zoom = 1; yaw = 0; pitch = 0.5; spin = true; apply(); });
@@ -277,16 +277,16 @@
     if (on) make();
     art.style.display = on ? "none" : "";
     if (view) view.style.display = on ? "" : "none";
-    bReal.setAttribute("aria-pressed", String(on && !letters)); bText.setAttribute("aria-pressed", String(on && letters));
-    document.getElementById("modes").style.display = document.getElementById("trails").style.display = on ? "none" : "";
-    note.textContent = on ? "Drag to turn it. Pinch, scroll or use + to zoom." : "Drag to turn it. Tap to scatter the letters. Use + to zoom.";
+    bArt.setAttribute("aria-pressed", String(!on)); bReal.setAttribute("aria-pressed", String(on && !letters)); bText.setAttribute("aria-pressed", String(on && letters));
+    document.getElementById("modes").style.display = document.getElementById("trails").style.display = document.getElementById("fx").style.display = on ? "none" : "";
+    note.textContent = on ? "Drag to turn it. Pinch, scroll or use + to zoom." : "Drag to turn it. Move over it to push letters, tap to scramble, use + to zoom.";
     if (on) draw(0);
   }
   document.querySelectorAll("#shapes button").forEach(function (b) {
     b.addEventListener("click", function () { name = b.dataset.shape; yaw = 0; if (real) look(true); });
   });
   document.getElementById("photo").addEventListener("change", function () { look(false); });
-  document.getElementById("namebar").addEventListener("submit", function () { letters = true; look(true); });
+  document.getElementById("namebar").addEventListener("submit", function () { if (real) look(true); });
   document.getElementById("reset").addEventListener("click", function () { if (real) look(true); });
   addEventListener("drop", function () { look(false); });
   document.getElementById("save").addEventListener("click", function (e) {
@@ -294,5 +294,5 @@
     e.stopImmediatePropagation(); draw(0);
     var a = document.createElement("a"); a.download = "amaan-" + name.toLowerCase() + ".png"; a.href = view.toDataURL(); a.click();
   }, true);
-  look(!!window.THREE);
+  look(false);
 })();

@@ -122,6 +122,13 @@ button:focus-visible, label:focus-within, a:focus-visible { outline: 2px solid v
       <button type="button" data-mode="swirl">Swirl</button>
       <button type="button" data-mode="melt">Melt</button>
     </div>
+    <div class="seg" id="fx" role="group" aria-label="Effects">
+      <button type="button" data-fx="scramble">Scramble</button>
+      <button type="button" data-fx="explode">Explode</button>
+      <button type="button" data-fx="vortex">Vortex</button>
+      <button type="button" data-fx="wave">Wave</button>
+      <button type="button" data-fx="rain">Rain</button>
+    </div>
     <div class="row">
       <label class="btn primary">Use a photo<input id="photo" type="file" accept="image/*"></label>
       <button id="trails" class="toggle" type="button" aria-pressed="false">Trails</button>
@@ -210,10 +217,30 @@ function stamp() {
     sheetCtx.fillStyle = c.colour;
     sheetCtx.fillText(c.text, (c.n % COLS) * CW + CW / 2, Math.floor(c.n / COLS) * CH + CH / 2, CW);
   }
+  const family = new Map();
   for (const d of dots) {
     d.u = (d.cell % COLS) * CW * RES;
     d.v = Math.floor(d.cell / COLS) * CH * RES;
+    d.home = [d.u, d.v];
+    if (!family.has(d.colour)) family.set(d.colour, []);
+    family.get(d.colour).push(d.home);
+    d.kin = family.get(d.colour);
+    d.until = 0;
   }
+}
+
+// ---------- Effects ----------
+let act = "", actUntil = 0, lastFx = 0;
+// Letters flicker through other letters, then lock into place in a sweep from left to right.
+function decode(extra) { for (const d of dots) d.until = clock + 350 + (d.hx + 600) * 1.1 + Math.random() * 250 + (extra || 0); }
+function effect(name) {
+  if (calm) return;
+  lastFx = clock;
+  act = ""; 
+  if (name === "scramble") { decode(); for (const d of dots) { d.vx += (Math.random() - 0.5) * 26; d.vy += (Math.random() - 0.5) * 26; d.vz += (Math.random() - 0.5) * 60; } }
+  if (name === "explode") { decode(500); for (const d of dots) { const f = (45 + Math.random() * 55) / (Math.hypot(d.x, d.y, d.z) || 1); d.vx += d.x * f; d.vy += d.y * f; d.vz += d.z * f + (Math.random() - 0.5) * 40; } }
+  if (name === "vortex" || name === "wave") { act = name; actUntil = clock + 4200; decode(); }
+  if (name === "rain") { decode(900); for (const d of dots) { d.x = d.hx; d.z = d.hz; d.y = -800 - Math.random() * 1600; d.vx = d.vy = d.vz = 0; } }
 }
 
 function blank() {
@@ -478,6 +505,26 @@ function move(t) {
       ty = d.hx * Math.sin(angle) + d.hy * Math.cos(angle);
     }
     if (mode === "melt") ty += Math.max(0, Math.sin(t / 900 + d.hx / 45)) * 140 * ((d.hy + 600) / 1200);
+    if (act) {
+      const fade = Math.min(1, (actUntil - t) / 900);
+      if (act === "vortex") {
+        const angle = fade * ((actUntil - t) / 420 + Math.hypot(d.hx, d.hy) / 130);
+        const x = tx * Math.cos(angle) - tz * Math.sin(angle);
+        tz = tx * Math.sin(angle) + tz * Math.cos(angle); tx = x; ty *= 1 - 0.15 * fade;
+      } else {
+        const ripple = Math.sin(Math.hypot(d.hx, d.hy) / 55 - t / 140) * fade;
+        tz += ripple * 150; ty += ripple * 40;
+      }
+    }
+    // The pointer pushes letters out of its way.
+    if (pointer && !drag && d.sx !== undefined) {
+      const px = d.sx - pointer.x * SIZE, py = d.sy - pointer.y * SIZE, near = 130 * 130 - px * px - py * py;
+      if (near > 0) { const f = near / (130 * 130) * 7 / (Math.hypot(px, py) || 1); d.vx += px * f; d.vy += py * f; d.vz += 2; }
+    }
+    if (d.until) {
+      if (t >= d.until) { d.until = 0; d.u = d.home[0]; d.v = d.home[1]; }
+      else if (Math.random() < 0.3) { const k = d.kin[(Math.random() * d.kin.length) | 0]; d.u = k[0]; d.v = k[1]; }
+    }
     d.vx = (d.vx + (tx - d.x) * 0.02) * 0.86;
     d.vy = (d.vy + (ty - d.y) * 0.02) * 0.86;
     d.vz = (d.vz + (tz - d.z) * 0.02) * 0.86;
@@ -561,6 +608,8 @@ function frame(t) {
       yaw += ((pointer ? (pointer.x - 0.5) * 0.9 : Math.sin(clock / 2500) * 0.25) - yaw) * 0.05;
       pitch += ((pointer ? (0.5 - pointer.y) * 0.6 : 0) - pitch) * 0.05;
     }
+    if (act && clock > actUntil) act = "";
+    if (!drag && clock - lastFx > 9000) effect("scramble"); // a fresh decode every few seconds
     move(clock);
     drift();
   }
@@ -571,7 +620,7 @@ if ("IntersectionObserver" in window) new IntersectionObserver((e) => { onScreen
 function show(source) {
   currentSource = source;
   build(source);
-  if (calm) { settle(); paint(); }
+  if (calm) { settle(); paint(); } else { lastFx = clock; decode(600); }
 }
 
 function usePhoto(file) {
@@ -597,6 +646,7 @@ const at = (e) => {
 };
 let drag = null;
 function scatter() {
+  lastFx = clock; decode();
   for (const d of dots) {
     d.vx += (Math.random() - 0.5) * 60;
     d.vy += (Math.random() - 0.5) * 60;
@@ -635,6 +685,7 @@ function choose(selector, attr, apply) {
 }
 const setMode = choose("#modes button", "mode", (name) => { mode = name; });
 const setShape = choose("#shapes button", "shape", (name) => { show(shape(name)); $("status").textContent = HINT; });
+document.querySelectorAll("#fx button").forEach((b) => { b.onclick = () => effect(b.dataset.fx); });
 $("trails").onclick = () => { trails = !trails; $("trails").setAttribute("aria-pressed", String(trails)); };
 $("photo").onchange = (e) => { usePhoto(e.target.files[0]); e.target.value = ""; };
 addEventListener("dragover", (e) => e.preventDefault());
