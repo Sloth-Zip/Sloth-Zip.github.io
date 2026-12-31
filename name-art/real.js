@@ -14,7 +14,7 @@
     if (label) b.setAttribute("aria-label", label);
     b.onclick = fn; bar.appendChild(b); return b;
   }
-  var bText = btn("My letters", "", function () { letters = true; look(true); }), bReal = btn("Plain", "", function () { letters = false; look(true); });
+  var bText = btn("Words", "", function () { letters = true; look(true); }), bReal = btn("Plain", "", function () { letters = false; look(true); });
   btn("\u2212", "Zoom out", function () { zoomBy(1 / 1.3); });
   btn("+", "Zoom in", function () { zoomBy(1.3); });
   btn("Reset", "Reset the view", function () { dist = 9; zoom = 1; yaw = 0; pitch = 0.5; spin = true; apply(); });
@@ -88,24 +88,75 @@
       return V(Math.cos(a) * r, y, Math.sin(a) * r);
     }, o.colour, 22, 18, 0.58);
   }
-  var TILE = 1.6; // world size of one sheet of 14 x 14 letters
-  function sheetOfLetters(back, ink) { // your name's letters, repeating
-    var c = document.createElement("canvas"); c.width = c.height = 1024;
-    var x = c.getContext("2d"), n = 0, step = 1024 / 14;
-    x.fillStyle = back; x.fillRect(0, 0, 1024, 1024); x.fillStyle = ink;
-    x.font = '800 56px -apple-system, "Noto Sans", "Segoe UI", sans-serif'; x.textAlign = "center"; x.textBaseline = "middle";
-    for (var r = 0; r < 14; r++) for (var i = 0; i < 14; i++) x.fillText(LETTERS[(n++ * 7 + r) % LETTERS.length], (i + 0.5) * step, (r + 0.5) * step, step);
-    var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.encoding = THREE.sRGBEncoding;
-    return t;
+  var TILE = 1.6;
+  function words() { // the name in every script, or whatever was typed
+    var typed = document.getElementById("name").value.split(",").map(function (t) { return t.trim().slice(0, 30); }).filter(Boolean);
+    return typed.length ? typed.slice(0, 12) : NAMES;
   }
+  function wordTexture(word) {
+    var c = document.createElement("canvas"); c.width = 256; c.height = 96;
+    var x = c.getContext("2d"); x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle";
+    x.font = '800 66px -apple-system, "Noto Sans", "Segoe UI", sans-serif'; x.fillText(word, 128, 50, 250);
+    var t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t;
+  }
+  // Rebuild every surface out of small separate words; only a dark shadow of the surface stays behind them.
   function print(group) {
-    var map = sheetOfLetters("#b4b4b4", "#fff"), glow = sheetOfLetters("#000", "#fff");
+    var list = words(), textures = list.map(wordTexture), targets = [];
     group.traverse(function (o) {
-      var m = o.material, g = o.geometry; if (!m || m.map || m.flatShading || o.isInstancedMesh) return;
-      var k = { ExtrudeGeometry: [1 / TILE, 1 / TILE], TorusGeometry: [6, 0.8], TubeGeometry: [2.2, 0.36] }[g.type];
-      if (k) { var uv = g.attributes.uv; for (var i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * k[0], uv.getY(i) * k[1]); }
-      else if (!g.attributes.color) return;
-      m.map = map; m.emissiveMap = glow; m.emissive.set(0xffffff); m.emissiveIntensity = 0.17;
+      if (o.isMesh && !o.isInstancedMesh && !o.material.flatShading && o.scale.x === 1 && o.scale.y === 1) targets.push(o);
+    });
+    var a = V(0, 0, 0), b = V(0, 0, 0), c = V(0, 0, 0), n = V(0, 0, 0), right = V(0, 0, 0), up = V(0, 0, 0), p = V(0, 0, 0), e = V(0, 0, 0);
+    var seed = 5, rand = function () { return (seed = seed * 16807 % 2147483647) / 2147483647; };
+    var all = targets.map(function (o) {
+      var g = o.geometry, pos = g.attributes.position, idx = g.index, tris = [], area = 0;
+      for (var i = 0, total = idx ? idx.count : pos.count; i < total; i += 3) {
+        var t = idx ? [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)] : [i, i + 1, i + 2];
+        a.fromBufferAttribute(pos, t[0]); b.fromBufferAttribute(pos, t[1]); c.fromBufferAttribute(pos, t[2]);
+        area += e.subVectors(b, a).cross(p.subVectors(c, a)).length() / 2;
+        tris.push({ t: t, upto: area });
+      }
+      return { o: o, tris: tris, area: area * (g.attributes.color ? 2 : 1) }; // petals and leaves have two faces
+    });
+    var sum = all.reduce(function (s, m) { return s + m.area; }, 0) || 1;
+    var total = Math.min(6500, Math.max(1800, sum / 0.014)), size = Math.min(1.25, Math.max(0.75, Math.sqrt(sum / total / 0.014)));
+    var quad = new THREE.PlaneGeometry(0.3 * size, 0.112 * size);
+    all.forEach(function (m) {
+      var o = m.o, g = o.geometry, pos = g.attributes.position, uv = g.attributes.uv, colours = g.attributes.color, mat = o.material, pixels = null;
+      if (mat.map && mat.map.image) pixels = mat.map.image.getContext("2d").getImageData(0, 0, mat.map.image.width, mat.map.image.height);
+      var mirrored = o.parent && o.parent.scale.x < 0, buckets = list.map(function () { return []; });
+      for (var k = 0, count = Math.round(total * m.area / sum); k < count; k++) {
+        var want = rand() * m.tris[m.tris.length - 1].upto, lo = 0, hi = m.tris.length - 1;
+        while (lo < hi) { var mid = (lo + hi) >> 1; if (m.tris[mid].upto < want) lo = mid + 1; else hi = mid; }
+        var t = m.tris[lo].t, r = Math.sqrt(rand()), s2 = rand(), w = [1 - r, r * (1 - s2), r * s2];
+        a.fromBufferAttribute(pos, t[0]); b.fromBufferAttribute(pos, t[1]); c.fromBufferAttribute(pos, t[2]);
+        n.subVectors(b, a).cross(e.subVectors(c, a)).normalize();
+        if (colours && k % 2) n.negate();
+        p.set(0, 0, 0).addScaledVector(a, w[0]).addScaledVector(b, w[1]).addScaledVector(c, w[2]).addScaledVector(n, 0.012 + rand() * 0.02);
+        var col = mat.color.clone();
+        if (colours) col.setRGB(0, 1, 2).setRGB(
+          w[0] * colours.getX(t[0]) + w[1] * colours.getX(t[1]) + w[2] * colours.getX(t[2]),
+          w[0] * colours.getY(t[0]) + w[1] * colours.getY(t[1]) + w[2] * colours.getY(t[2]),
+          w[0] * colours.getZ(t[0]) + w[1] * colours.getZ(t[1]) + w[2] * colours.getZ(t[2]));
+        if (pixels) {
+          var u = w[0] * uv.getX(t[0]) + w[1] * uv.getX(t[1]) + w[2] * uv.getX(t[2]), v = w[0] * uv.getY(t[0]) + w[1] * uv.getY(t[1]) + w[2] * uv.getY(t[2]);
+          var at = (Math.min(pixels.height - 1, Math.floor((1 - v) * pixels.height)) * pixels.width + Math.min(pixels.width - 1, Math.floor(u * pixels.width))) * 4;
+          if (pixels.data[at + 3] < 128) continue;
+          col.setRGB(pixels.data[at] / 255, pixels.data[at + 1] / 255, pixels.data[at + 2] / 255).convertSRGBToLinear().addScalar(0.04);
+        }
+        right.set(mirrored ? -1 : 1, 0, 0).addScaledVector(n, mirrored ? n.x : -n.x);
+        if (right.lengthSq() < 0.04) right.set(0, 0, 1).addScaledVector(n, -n.z);
+        right.normalize(); up.crossVectors(n, right);
+        var mx = new THREE.Matrix4().makeBasis(right, up, n).setPosition(p);
+        buckets[k % list.length].push({ m: mx, c: col.multiplyScalar(1.5 + rand() * 0.6) });
+      }
+      // the surface itself turns into a soft shadow behind the words
+      mat.color.multiplyScalar(pixels ? 0.3 : 0.16); if (pixels) { mat.alphaTest = 0.5; }
+      buckets.forEach(function (bucket, i) {
+        if (!bucket.length) return;
+        var words3d = new THREE.InstancedMesh(quad, new THREE.MeshStandardMaterial({ map: textures[i], alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.55, metalness: 0.15 }), bucket.length);
+        bucket.forEach(function (item, j) { words3d.setMatrixAt(j, item.m); words3d.setColorAt(j, item.c); });
+        o.add(words3d);
+      });
     });
   }
   var models = {
@@ -168,11 +219,6 @@
       x.restore(); wing(); x.lineWidth = 46; x.strokeStyle = "#0a0510"; x.stroke(); x.save(); x.clip();
       x.fillStyle = "#fff"; for (i = 0; i < 260; i++) { var u = i * 137.5 % 1024, w = i * 291.7 % 1024; if (x.isPointInStroke(u, w)) { x.beginPath(); x.arc(u, w, 5, 0, 7); x.fill(); } }
       x.restore();
-      if (letters) {
-        x.save(); wing(); x.clip(); x.fillStyle = "rgba(255,255,255,.85)"; x.font = '800 34px "Noto Sans", sans-serif'; x.textAlign = "center";
-        for (i = 0; i < 700; i++) x.fillText(LETTERS[i % LETTERS.length], (i % 25) * 42 + (Math.floor(i / 25) % 2) * 21, Math.floor(i / 25) * 38 + 30);
-        x.restore();
-      }
       var tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 8;
       var mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.45, metalness: 0.2 });
       [1, -1].forEach(function (side) {
@@ -212,7 +258,7 @@
     if (holder) { scene.remove(holder); holder.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); if (o.material.emissiveMap) o.material.emissiveMap.dispose(); o.material.dispose(); } }); }
     holder = new THREE.Group(); var g = new THREE.Group(); flap = [];
     models[name](g); if (letters) print(g); holder.add(g); scene.add(holder);
-    view.setAttribute("aria-label", "A 3D " + name.toLowerCase() + (letters ? " covered in the letters of the name" : ""));
+    view.setAttribute("aria-label", "A 3D " + name.toLowerCase() + (letters ? " built from words" : ""));
   }
   function draw(t) {
     var w = view.clientWidth; if (!w) return;
