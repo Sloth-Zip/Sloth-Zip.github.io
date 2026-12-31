@@ -2,7 +2,7 @@
 (function () {
   var art = document.getElementById("art"), fig = art.parentNode, note = document.getElementById("status");
   var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var real = false, ready = false, name = "Rose", dist = 9, yaw = 0, pitch = 0.5, spin = true;
+  var letters = true, real = false, ready = false, name = "Rose", dist = 9, yaw = 0, pitch = 0.5, spin = true;
   var view, renderer, scene, camera, holder, flap = [], onScreen = true;
 
   var css = document.createElement("style");
@@ -14,7 +14,7 @@
     if (label) b.setAttribute("aria-label", label);
     b.onclick = fn; bar.appendChild(b); return b;
   }
-  var bReal = btn("Realistic", "", function () { look(true); }), bText = btn("Letters", "", function () { look(false); });
+  var bText = btn("My letters", "", function () { letters = true; look(true); }), bReal = btn("Plain", "", function () { letters = false; look(true); });
   btn("\u2212", "Zoom out", function () { zoomBy(1 / 1.3); });
   btn("+", "Zoom in", function () { zoomBy(1.3); });
   btn("Reset", "Reset the view", function () { dist = 9; zoom = 1; yaw = 0; pitch = 0.5; spin = true; apply(); });
@@ -50,15 +50,17 @@
   var col = function (c) { return new THREE.Color(c).convertSRGBToLinear(); };
   // A curved surface from a function of (u along, v across), coloured vertex by vertex.
   function surface(fn, colour, nu, nv, rough) {
-    var pos = [], cols = [], index = [];
+    var pos = [], cols = [], uvs = [], index = [];
+    var len = fn(0, 0).distanceTo(fn(0.5, 0)) + fn(0.5, 0).distanceTo(fn(1, 0)), wide = fn(0.6, -1).distanceTo(fn(0.6, 0)) + fn(0.6, 0).distanceTo(fn(0.6, 1));
     for (var i = 0; i <= nu; i++) for (var j = 0; j <= nv; j++) {
       var u = i / nu, v = j / nv * 2 - 1, p = fn(u, v), c = colour(u, v);
-      pos.push(p.x, p.y, p.z); cols.push(c.r, c.g, c.b);
+      pos.push(p.x, p.y, p.z); cols.push(c.r, c.g, c.b); uvs.push(v * wide / 2 / TILE, u * len / TILE);
     }
     for (i = 0; i < nu; i++) for (j = 0; j < nv; j++) { var a = i * (nv + 1) + j, b = a + nv + 1; index.push(a, b, a + 1, b, b + 1, a + 1); }
     var g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
     g.setIndex(index); g.computeVertexNormals();
     return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: rough || 0.62, metalness: 0 }));
   }
@@ -85,6 +87,26 @@
       var a = o.a + v * w;
       return V(Math.cos(a) * r, y, Math.sin(a) * r);
     }, o.colour, 22, 18, 0.58);
+  }
+  var TILE = 1.6; // world size of one sheet of 14 x 14 letters
+  function sheetOfLetters(back, ink) { // your name's letters, repeating
+    var c = document.createElement("canvas"); c.width = c.height = 1024;
+    var x = c.getContext("2d"), n = 0, step = 1024 / 14;
+    x.fillStyle = back; x.fillRect(0, 0, 1024, 1024); x.fillStyle = ink;
+    x.font = '800 56px -apple-system, "Noto Sans", "Segoe UI", sans-serif'; x.textAlign = "center"; x.textBaseline = "middle";
+    for (var r = 0; r < 14; r++) for (var i = 0; i < 14; i++) x.fillText(LETTERS[(n++ * 7 + r) % LETTERS.length], (i + 0.5) * step, (r + 0.5) * step, step);
+    var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.encoding = THREE.sRGBEncoding;
+    return t;
+  }
+  function print(group) {
+    var map = sheetOfLetters("#b4b4b4", "#fff"), glow = sheetOfLetters("#000", "#fff");
+    group.traverse(function (o) {
+      var m = o.material, g = o.geometry; if (!m || m.map || m.flatShading || o.isInstancedMesh) return;
+      var k = { ExtrudeGeometry: [1 / TILE, 1 / TILE], TorusGeometry: [6, 0.8], TubeGeometry: [2.2, 0.36] }[g.type];
+      if (k) { var uv = g.attributes.uv; for (var i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * k[0], uv.getY(i) * k[1]); }
+      else if (!g.attributes.color) return;
+      m.map = map; m.emissiveMap = glow; m.emissive.set(0xffffff); m.emissiveIntensity = 0.17;
+    });
   }
   var models = {
     Rose: function (g) {
@@ -146,6 +168,11 @@
       x.restore(); wing(); x.lineWidth = 46; x.strokeStyle = "#0a0510"; x.stroke(); x.save(); x.clip();
       x.fillStyle = "#fff"; for (i = 0; i < 260; i++) { var u = i * 137.5 % 1024, w = i * 291.7 % 1024; if (x.isPointInStroke(u, w)) { x.beginPath(); x.arc(u, w, 5, 0, 7); x.fill(); } }
       x.restore();
+      if (letters) {
+        x.save(); wing(); x.clip(); x.fillStyle = "rgba(255,255,255,.85)"; x.font = '800 34px "Noto Sans", sans-serif'; x.textAlign = "center";
+        for (i = 0; i < 700; i++) x.fillText(LETTERS[i % LETTERS.length], (i % 25) * 42 + (Math.floor(i / 25) % 2) * 21, Math.floor(i / 25) * 38 + 30);
+        x.restore();
+      }
       var tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 8;
       var mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.45, metalness: 0.2 });
       [1, -1].forEach(function (side) {
@@ -182,10 +209,10 @@
     if (!still) requestAnimationFrame(loop);
   }
   function make() {
-    if (holder) { scene.remove(holder); holder.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+    if (holder) { scene.remove(holder); holder.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); if (o.material.emissiveMap) o.material.emissiveMap.dispose(); o.material.dispose(); } }); }
     holder = new THREE.Group(); var g = new THREE.Group(); flap = [];
-    models[name](g); holder.add(g); scene.add(holder);
-    view.setAttribute("aria-label", "A realistic 3D " + name.toLowerCase());
+    models[name](g); if (letters) print(g); holder.add(g); scene.add(holder);
+    view.setAttribute("aria-label", "A 3D " + name.toLowerCase() + (letters ? " covered in the letters of the name" : ""));
   }
   function draw(t) {
     var w = view.clientWidth; if (!w) return;
@@ -204,7 +231,7 @@
     if (on) make();
     art.style.display = on ? "none" : "";
     if (view) view.style.display = on ? "" : "none";
-    bReal.setAttribute("aria-pressed", String(on)); bText.setAttribute("aria-pressed", String(!on));
+    bReal.setAttribute("aria-pressed", String(on && !letters)); bText.setAttribute("aria-pressed", String(on && letters));
     document.getElementById("modes").style.display = document.getElementById("trails").style.display = on ? "none" : "";
     note.textContent = on ? "Drag to turn it. Pinch, scroll or use + to zoom." : "Drag to turn it. Tap to scatter the letters. Use + to zoom.";
     if (on) draw(0);
@@ -213,12 +240,13 @@
     b.addEventListener("click", function () { name = b.dataset.shape; yaw = 0; if (real) look(true); });
   });
   document.getElementById("photo").addEventListener("change", function () { look(false); });
-  document.getElementById("namebar").addEventListener("submit", function () { look(false); });
+  document.getElementById("namebar").addEventListener("submit", function () { letters = true; look(true); });
+  document.getElementById("reset").addEventListener("click", function () { if (real) look(true); });
   addEventListener("drop", function () { look(false); });
   document.getElementById("save").addEventListener("click", function (e) {
     if (!real) return;
     e.stopImmediatePropagation(); draw(0);
     var a = document.createElement("a"); a.download = "amaan-" + name.toLowerCase() + ".png"; a.href = view.toDataURL(); a.click();
   }, true);
-  look(!!window.THREE && !/^#name=/.test(location.hash));
+  look(!!window.THREE);
 })();
